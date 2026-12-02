@@ -3748,7 +3748,8 @@
         let start = 110;
         let pageW = window.innerWidth;
         let lastDrawnPageW = -1;
-        let cachedMaxScroll = 0;
+        let loopSpan = 2640;
+        let wrapAnchor = -600;
         const isTouchDevice = window.matchMedia('(hover: none)').matches;
 
         if (isTouchDevice) {
@@ -3756,7 +3757,10 @@
         }
 
         function updateCachedBounds() {
-          cachedMaxScroll = Math.max(0, (2 * start + 19 * gap) * u - pageW);
+          const itemCount = pieces && pieces.length > 0 ? pieces.length : 20;
+          const gapPx = gap * u;
+          loopSpan = Math.max(gapPx, itemCount * gapPx);
+          wrapAnchor = loopSpan > pageW ? -(loopSpan - pageW) * 0.5 : -gapPx * 1.5;
         }
 
         function readVars() {
@@ -3949,16 +3953,26 @@
           });
 
           railPiecesEl.appendChild(frag);
+          updateCachedBounds();
           if (searchQuery) applySearch(searchQuery, false);
         }
 
         rebuildRailPieces(false);
 
-        function getMaxScroll() {
-          return cachedMaxScroll;
+        function scrollToNearestCycle(desiredModTarget) {
+          if (loopSpan <= 0) {
+            target = 0;
+            return;
+          }
+          const currentMod = ((cur % loopSpan) + loopSpan) % loopSpan;
+          const targetMod = ((desiredModTarget % loopSpan) + loopSpan) % loopSpan;
+          let delta = targetMod - currentMod;
+          if (delta > loopSpan * 0.5) delta -= loopSpan;
+          if (delta < -loopSpan * 0.5) delta += loopSpan;
+          target = cur + delta;
         }
 
-        /* ── Touch-Native Drag, Swipe Velocity & Wheel Physics ── */
+        /* ── Touch-Native Drag, Swipe Velocity & Infinite Loop Wheel Physics ── */
         let dragPointerId = null;
         let dragStartX = 0;
         let dragStartY = 0;
@@ -3986,9 +4000,12 @@
             dragMoved = true;
             railZone.classList.add('is-dragging');
             setHovered(-1);
+            try {
+              railZone.setPointerCapture(e.pointerId);
+            } catch {}
           }
           if (dragMoved) {
-            target = Math.max(0, Math.min(cachedMaxScroll, dragStartTarget - dx * 1.15));
+            target = dragStartTarget - dx * 1.15;
             const now = performance.now();
             velocitySamples.push({ x: e.clientX, t: now });
             while (velocitySamples.length > 2 && now - velocitySamples[0].t > 85) {
@@ -3999,9 +4016,15 @@
 
         function finishDrag(e) {
           if (!dragActive || (e && e.pointerId !== dragPointerId)) return;
+          const pid = dragPointerId;
           dragActive = false;
           dragPointerId = null;
           railZone.classList.remove('is-dragging');
+          try {
+            if (pid != null && railZone.hasPointerCapture && railZone.hasPointerCapture(pid)) {
+              railZone.releasePointerCapture(pid);
+            }
+          } catch {}
           if (dragMoved) {
             suppressNextClick = true;
             setTimeout(() => { suppressNextClick = false; }, 70);
@@ -4010,10 +4033,10 @@
               const first = velocitySamples[0];
               const last = velocitySamples[velocitySamples.length - 1];
               const dtMs = Math.max(8, last.t - first.t);
-              flingVel = Math.max(-4.5, Math.min(4.5, (last.x - first.x) / dtMs));
+              flingVel = Math.max(-5, Math.min(5, (last.x - first.x) / dtMs));
             }
-            if (Math.abs(flingVel) > 0.08) {
-              target = Math.max(0, Math.min(cachedMaxScroll, target - flingVel * 320));
+            if (Math.abs(flingVel) > 0.06) {
+              target -= flingVel * 340;
             }
           }
         }
@@ -4033,7 +4056,7 @@
           e.preventDefault();
           const mult = e.deltaMode === 1 ? 32 : 1;
           const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY * 0.95;
-          target = Math.max(0, Math.min(cachedMaxScroll, target + rawDelta * mult));
+          target += rawDelta * mult;
         }, { passive: false });
 
         window.addEventListener('keydown', (e) => {
@@ -4058,9 +4081,9 @@
             return;
           }
           if (e.key === 'ArrowRight') {
-            target = Math.min(getMaxScroll(), target + gap * u);
+            target += gap * u;
           } else if (e.key === 'ArrowLeft') {
-            target = Math.max(0, target - gap * u);
+            target -= gap * u;
           }
         });
 
@@ -4179,10 +4202,7 @@
           lastTime = now;
           const dt = Math.min(elapsed / 16.667, 2.5);
 
-          const maxS = cachedMaxScroll;
-          target = Math.max(0, Math.min(maxS, target));
-
-          const followRate = (dragActive && dragMoved) ? 0.28 : 0.16;
+          const followRate = (dragActive && dragMoved) ? 0.32 : 0.16;
           const prevCur = cur;
           const diff = target - cur;
           if (Math.abs(diff) > 0.02) {
@@ -4192,17 +4212,24 @@
           }
           vel = (cur - prevCur) / Math.max(0.001, dt);
 
-          const targetAngle = Math.max(-7, Math.min(7, -vel * 0.2));
+          const targetAngle = Math.max(-7, Math.min(7, -vel * 0.18));
           const neighborFactor = 1 - Math.pow(1 - 0.16, dt);
           const damp = Math.pow(0.88, dt);
+          const itemCount = pieces.length;
+          const halfCount = itemCount * 0.5;
+          const gapPx = gap * u;
+          const startPx = start * u;
+          const neighborScale = (gs / 0.48) * u;
 
-          for (let i = 0; i < pieces.length; i++) {
+          for (let i = 0; i < itemCount; i++) {
             const p = pieces[i];
 
             let desiredOffset = 0;
             if (hoveredIndex !== -1) {
-              const dist = i - hoveredIndex;
-              desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * (gs / 0.48) * u;
+              let dist = i - hoveredIndex;
+              if (dist > halfCount) dist -= itemCount;
+              else if (dist < -halfCount) dist += itemCount;
+              desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * neighborScale;
             }
             if (Math.abs(desiredOffset - p.offset) > 0.02) {
               p.offset += (desiredOffset - p.offset) * neighborFactor;
@@ -4210,7 +4237,9 @@
               p.offset = desiredOffset;
             }
 
-            const hx = (start + i * gap) * u - cur + p.offset;
+            const rawX = startPx + i * gapPx - cur - wrapAnchor;
+            const wrappedRel = ((rawX % loopSpan) + loopSpan) % loopSpan;
+            const hx = wrapAnchor + wrappedRel + p.offset;
             const hy = railY(hx) - 3 * u;
             if (Number.isNaN(p.lastX) || Math.abs(hx - p.lastX) > 0.02 || Math.abs(hy - p.lastY) > 0.02) {
               p.lastX = hx;
@@ -4231,10 +4260,10 @@
             }
           }
 
-          const progress = maxS > 0 ? cur / maxS : 0;
-          if (Math.abs(progress - lastProgress) > 0.0005) {
-            lastProgress = progress;
-            ftThumb.style.transform = `translate3d(${(progress * 72.4138).toFixed(3)}%, 0, 0)`;
+          const cyclicProgress = loopSpan > 0 ? (((cur % loopSpan) + loopSpan) % loopSpan) / loopSpan : 0;
+          if (Math.abs(cyclicProgress - lastProgress) > 0.0005) {
+            lastProgress = cyclicProgress;
+            ftThumb.style.transform = `translate3d(${(cyclicProgress * 72.4138).toFixed(3)}%, 0, 0)`;
           }
 
           if (qvIndex !== -1) {
@@ -4774,8 +4803,7 @@
             if (match && firstMatchIdx === -1) firstMatchIdx = p.i;
           });
           if (shouldScroll && firstMatchIdx !== -1) {
-            const desiredX = (start + firstMatchIdx * gap) * u - (pageEl.clientWidth || window.innerWidth) * 0.45;
-            target = Math.max(0, Math.min(getMaxScroll(), desiredX));
+            scrollToNearestCycle((start + firstMatchIdx * gap) * u - pageW * 0.45);
           }
         }
 
@@ -4868,7 +4896,7 @@
         document.getElementById('wordmarkBtn').addEventListener('click', (e) => {
           e.preventDefault();
           applySearch('', false);
-          target = 0;
+          scrollToNearestCycle(0);
         });
 
         document.querySelectorAll('[data-nav]').forEach(link => {
@@ -4890,7 +4918,7 @@
             link.classList.add('is-active');
             if (nav === 'collection') {
               applySearch('', false);
-              target = 0;
+              scrollToNearestCycle(0);
             }
           });
         });
