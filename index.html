@@ -565,7 +565,8 @@
         right: 0;
         top: calc(218 * var(--u) + var(--safe-top));
         bottom: calc(265 * var(--u));
-        touch-action: pan-y;
+        touch-action: none;
+        overscroll-behavior: contain;
         cursor: grab;
         z-index: 6;
       }
@@ -592,7 +593,7 @@
         height: 0;
         z-index: 2;
         will-change: transform;
-        transition: opacity 0.28s ease, filter 0.28s ease;
+        transition: opacity 0.28s ease;
       }
 
       .g.hov {
@@ -737,6 +738,7 @@
         width: calc(var(--gap) * var(--u));
         height: calc(var(--svg-h) * var(--gs) * var(--u));
         cursor: pointer;
+        touch-action: none;
         background: transparent;
         z-index: 6;
       }
@@ -964,6 +966,7 @@
         width: 58%;
         height: 100%;
         background: var(--ink);
+        will-change: transform;
       }
 
       .ft-right {
@@ -3745,10 +3748,15 @@
         let start = 110;
         let pageW = window.innerWidth;
         let lastDrawnPageW = -1;
+        let cachedMaxScroll = 0;
         const isTouchDevice = window.matchMedia('(hover: none)').matches;
 
         if (isTouchDevice) {
           ftHintText.textContent = 'Tap a bangle set · tap again to inspect';
+        }
+
+        function updateCachedBounds() {
+          cachedMaxScroll = Math.max(0, (2 * start + 19 * gap) * u - pageW);
         }
 
         function readVars() {
@@ -3763,27 +3771,29 @@
           gap = parseFloat(cs.getPropertyValue('--gap')) || 132;
           gs = parseFloat(cs.getPropertyValue('--gs')) || 0.54;
           start = parseFloat(cs.getPropertyValue('--start')) || 110;
+          updateCachedBounds();
         }
 
         function railY(x) {
-          const half = pageW / 2 || 1;
+          const half = pageW * 0.5 || 1;
           const t = (x - half) / half;
           return (railTop + railSag * (1 - t * t)) * u;
         }
 
-        function drawRailCurve() {
-          pageW = pageEl.clientWidth || window.innerWidth;
+        function drawRailCurve(nextW) {
+          pageW = typeof nextW === 'number' && nextW > 0 ? nextW : (pageEl.clientWidth || window.innerWidth);
+          updateCachedBounds();
           const y0 = railY(0);
-          const yMid = railY(pageW / 2);
+          const yMid = railY(pageW * 0.5);
           const yc = 2 * yMid - y0;
 
-          railShadow.setAttribute('d', `M0 ${y0 + 4 * u} Q ${pageW / 2} ${yc + 4 * u} ${pageW} ${y0 + 4 * u}`);
+          railShadow.setAttribute('d', `M0 ${y0 + 4 * u} Q ${pageW * 0.5} ${yc + 4 * u} ${pageW} ${y0 + 4 * u}`);
           railShadow.setAttribute('stroke-width', String(3 * u));
 
-          railMain.setAttribute('d', `M0 ${y0} Q ${pageW / 2} ${yc} ${pageW} ${y0}`);
+          railMain.setAttribute('d', `M0 ${y0} Q ${pageW * 0.5} ${yc} ${pageW} ${y0}`);
           railMain.setAttribute('stroke-width', String(5.2 * u));
 
-          railHighlight.setAttribute('d', `M0 ${y0 - 1.3 * u} Q ${pageW / 2} ${yc - 1.3 * u} ${pageW} ${y0 - 1.3 * u}`);
+          railHighlight.setAttribute('d', `M0 ${y0 - 1.3 * u} Q ${pageW * 0.5} ${yc - 1.3 * u} ${pageW} ${y0 - 1.3 * u}`);
           railHighlight.setAttribute('stroke-width', String(1.1 * u));
 
           lastDrawnPageW = pageW;
@@ -3791,6 +3801,16 @@
 
         readVars();
         drawRailCurve();
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const pageResizeObs = new ResizeObserver((entries) => {
+            const w = entries[0]?.contentRect?.width;
+            if (w && Math.abs(w - lastDrawnPageW) > 0.25) {
+              drawRailCurve(w);
+            }
+          });
+          pageResizeObs.observe(pageEl);
+        }
 
         /* ── Rail Pieces Engine (Live-Syncable with Admin Catalog) ── */
         let pieces = [];
@@ -3896,7 +3916,10 @@
               hit,
               a: 0,
               av: withDrop ? (i % 2 === 0 ? 1.2 : -1.2) : 0,
-              offset: 0
+              offset: 0,
+              lastX: NaN,
+              lastY: NaN,
+              lastA: NaN
             };
 
             hit.addEventListener('pointerenter', (e) => {
@@ -3932,7 +3955,7 @@
         rebuildRailPieces(false);
 
         function getMaxScroll() {
-          return Math.max(0, (2 * start + 19 * gap) * u - (pageEl.clientWidth || window.innerWidth));
+          return cachedMaxScroll;
         }
 
         /* ── Touch-Native Drag, Swipe Velocity & Wheel Physics ── */
@@ -3949,7 +3972,8 @@
           dragPointerId = e.pointerId;
           dragStartX = e.clientX;
           dragStartY = e.clientY;
-          dragStartTarget = target;
+          target = cur;
+          dragStartTarget = cur;
           velocitySamples.length = 0;
           velocitySamples.push({ x: e.clientX, t: performance.now() });
         });
@@ -3958,21 +3982,20 @@
           if (!dragActive || e.pointerId !== dragPointerId) return;
           const dx = e.clientX - dragStartX;
           const dy = e.clientY - dragStartY;
-          if (!dragMoved && Math.hypot(dx, dy) > 6) {
+          if (!dragMoved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
             dragMoved = true;
             railZone.classList.add('is-dragging');
             setHovered(-1);
           }
           if (dragMoved) {
-            const maxS = getMaxScroll();
-            target = Math.max(0, Math.min(maxS, dragStartTarget - dx * 1.18));
+            target = Math.max(0, Math.min(cachedMaxScroll, dragStartTarget - dx * 1.15));
             const now = performance.now();
             velocitySamples.push({ x: e.clientX, t: now });
-            while (velocitySamples.length > 2 && now - velocitySamples[0].t > 75) {
+            while (velocitySamples.length > 2 && now - velocitySamples[0].t > 85) {
               velocitySamples.shift();
             }
           }
-        });
+        }, { passive: true });
 
         function finishDrag(e) {
           if (!dragActive || (e && e.pointerId !== dragPointerId)) return;
@@ -3987,10 +4010,11 @@
               const first = velocitySamples[0];
               const last = velocitySamples[velocitySamples.length - 1];
               const dtMs = Math.max(8, last.t - first.t);
-              flingVel = (last.x - first.x) / dtMs;
+              flingVel = Math.max(-4.5, Math.min(4.5, (last.x - first.x) / dtMs));
             }
-            const maxS = getMaxScroll();
-            target = Math.max(0, Math.min(maxS, target - flingVel * 280));
+            if (Math.abs(flingVel) > 0.08) {
+              target = Math.max(0, Math.min(cachedMaxScroll, target - flingVel * 320));
+            }
           }
         }
 
@@ -4007,9 +4031,9 @@
             return;
           }
           e.preventDefault();
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY * 0.9;
-          const maxS = getMaxScroll();
-          target = Math.max(0, Math.min(maxS, target + delta));
+          const mult = e.deltaMode === 1 ? 32 : 1;
+          const rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY * 0.95;
+          target = Math.max(0, Math.min(cachedMaxScroll, target + rawDelta * mult));
         }, { passive: false });
 
         window.addEventListener('keydown', (e) => {
@@ -4145,28 +4169,30 @@
           syncQvTabHighlight();
         }
 
-        /* ── Animation Loop (Rail Physics + Quick-View 360° Orbit) ── */
+        /* ── Animation Loop (60/120fps GPU-Composited Physics + Quick-View 360° Orbit) ── */
         let lastTime = performance.now();
+        let lastProgress = -1;
         const NEIGHBOR_OFFSETS = [0, 50, 24, 9, 0];
 
         function tick(now) {
           const elapsed = now - lastTime;
           lastTime = now;
-          const dt = Math.min(elapsed / 16.667, 3);
+          const dt = Math.min(elapsed / 16.667, 2.5);
 
-          const currentPageW = pageEl.clientWidth || window.innerWidth;
-          if (Math.abs(currentPageW - lastDrawnPageW) > 0.25) {
-            drawRailCurve();
-          }
-
-          const maxS = getMaxScroll();
+          const maxS = cachedMaxScroll;
           target = Math.max(0, Math.min(maxS, target));
 
+          const followRate = (dragActive && dragMoved) ? 0.28 : 0.16;
           const prevCur = cur;
-          cur += (target - cur) * (1 - Math.pow(1 - 0.088, dt));
+          const diff = target - cur;
+          if (Math.abs(diff) > 0.02) {
+            cur += diff * (1 - Math.pow(1 - followRate, dt));
+          } else {
+            cur = target;
+          }
           vel = (cur - prevCur) / Math.max(0.001, dt);
 
-          const targetAngle = Math.max(-7, Math.min(7, -vel * 0.22));
+          const targetAngle = Math.max(-7, Math.min(7, -vel * 0.2));
           const neighborFactor = 1 - Math.pow(1 - 0.16, dt);
           const damp = Math.pow(0.88, dt);
 
@@ -4178,20 +4204,38 @@
               const dist = i - hoveredIndex;
               desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * (gs / 0.48) * u;
             }
-            p.offset += (desiredOffset - p.offset) * neighborFactor;
+            if (Math.abs(desiredOffset - p.offset) > 0.02) {
+              p.offset += (desiredOffset - p.offset) * neighborFactor;
+            } else {
+              p.offset = desiredOffset;
+            }
 
             const hx = (start + i * gap) * u - cur + p.offset;
             const hy = railY(hx) - 3 * u;
-            p.el.style.transform = `translate3d(${hx}px, ${hy}px, 0)`;
+            if (Number.isNaN(p.lastX) || Math.abs(hx - p.lastX) > 0.02 || Math.abs(hy - p.lastY) > 0.02) {
+              p.lastX = hx;
+              p.lastY = hy;
+              p.el.style.transform = `translate3d(${hx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
+            }
 
-            p.av += (targetAngle - p.a) * 0.05 * dt;
+            p.av += (targetAngle - p.a) * 0.055 * dt;
             p.av *= damp;
             p.a += p.av * dt;
-            p.sway.style.transform = `rotate(${p.a}deg)`;
+            if (Math.abs(p.a) < 0.003 && Math.abs(p.av) < 0.003 && Math.abs(targetAngle) < 0.003) {
+              p.a = 0;
+              p.av = 0;
+            }
+            if (Number.isNaN(p.lastA) || Math.abs(p.a - p.lastA) > 0.008) {
+              p.lastA = p.a;
+              p.sway.style.transform = `rotate(${p.a.toFixed(2)}deg)`;
+            }
           }
 
           const progress = maxS > 0 ? cur / maxS : 0;
-          ftThumb.style.left = `${progress * 42}%`;
+          if (Math.abs(progress - lastProgress) > 0.0005) {
+            lastProgress = progress;
+            ftThumb.style.transform = `translate3d(${(progress * 72.4138).toFixed(3)}%, 0, 0)`;
+          }
 
           if (qvIndex !== -1) {
             if (qvSpinning) {
