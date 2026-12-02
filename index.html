@@ -1901,6 +1901,139 @@
         color: #6B532E;
       }
 
+      /* ── Checkout Payment & Admin Wallet Verification ── */
+      .co-summary-box {
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        background: #F6F1E7;
+        padding: 10px 13px;
+        font-size: 12.5px;
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .co-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .co-summary-row.is-total {
+        padding-top: 6px;
+        margin-top: 2px;
+        border-top: 1px solid var(--hairline);
+        font-weight: 600;
+        font-size: 13.5px;
+      }
+
+      .co-pay-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .co-pay-opt {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        padding: 10px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--hairline);
+        background: #FDFBF7;
+        text-align: left;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .co-pay-opt.is-selected {
+        border-color: var(--ink);
+        background: #EFEBE4;
+      }
+
+      .co-pay-opt-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .co-pay-opt-sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .co-mfs-panel {
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        background: #FDFBF7;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .co-wallet-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #FAF7F2;
+        border: 1px solid var(--hairline);
+      }
+
+      .co-wallet-num {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .co-copy-btn {
+        padding: 5px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--hairline);
+        background: #FFFFFF;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .co-copy-btn:hover {
+        border-color: var(--ink);
+      }
+
+      .admin-wallet-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+      }
+
+      @media (max-width: 720px) {
+        .admin-wallet-grid {
+          grid-template-columns: 1fr;
+        }
+        .co-pay-options {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .admin-trx-badge {
+        display: inline-block;
+        margin-top: 3px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: #EFEBE4;
+        border: 1px solid var(--hairline);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        color: var(--ink);
+      }
+
       /* ── Admin Studio Overlay ── */
       .admin-overlay {
         position: fixed;
@@ -2906,7 +3039,13 @@
           USERS: 'monalisa_users_v1',
           ORDERS: 'monalisa_orders_v1',
           SESSION: 'monalisa_session_v1',
-          BRAND_LOGO: 'monalisa_brand_logo_v1'
+          BRAND_LOGO: 'monalisa_brand_logo_v1',
+          WALLETS: 'monalisa_payment_wallets_v1'
+        };
+
+        const DEFAULT_WALLETS = {
+          bkashNumber: '01700000000',
+          nagadNumber: '01800000000'
         };
 
         const DEFAULT_BRAND_LOGO = '/assets/aistudio/FB_IMG_1796226064628_3c709e1d.jpg';
@@ -3115,6 +3254,11 @@
 
         let session = readStorage(KEYS.SESSION, null);
         let brandLogoUrl = sanitizeUrl(readStorage(KEYS.BRAND_LOGO, '')) || DEFAULT_BRAND_LOGO;
+        let storedWallets = readStorage(KEYS.WALLETS, null);
+        let paymentWallets = {
+          bkashNumber: String(storedWallets?.bkashNumber || DEFAULT_WALLETS.bkashNumber).trim() || DEFAULT_WALLETS.bkashNumber,
+          nagadNumber: String(storedWallets?.nagadNumber || DEFAULT_WALLETS.nagadNumber).trim() || DEFAULT_WALLETS.nagadNumber
+        };
 
         function syncBrandLogo() {
           const isDefault = brandLogoUrl === DEFAULT_BRAND_LOGO;
@@ -5083,7 +5227,8 @@
                         <span>${escapeHtml(o.id)}</span>
                         <span class="order-status-text">${escapeHtml(o.status)}</span>
                       </div>
-                      <div style="font-size:12px;color:#746A5E;margin-top:4px">${new Date(o.date || o.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &middot; ${escapeHtml(o.paymentMethod || 'Cash on Delivery')}</div>
+                      <div style="font-size:12px;color:#746A5E;margin-top:4px">${new Date(o.date || o.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &middot; ${escapeHtml(o.paymentMethod || 'Cash on Delivery (COD)')}</div>
+                      ${o.senderNumber || o.trxId ? `<div style="font-size:11.5px;color:#5A5148;margin-top:3px">Sender: ${escapeHtml(o.senderNumber || '—')} &middot; TrxID: <strong>${escapeHtml(o.trxId || '—')}</strong></div>` : ''}
                       <div style="margin-top:8px;font-size:13px">
                         ${o.items.map(it => `<div>${escapeHtml(it.name)} (Size ${escapeHtml(it.size)}) &times; ${it.qty}</div>`).join('')}
                       </div>
@@ -5099,28 +5244,105 @@
               const p = findProduct(item.productId);
               return sum + (p ? p.price * item.qty : 0);
             }, 0);
-            const deliveryFee = sub >= 1500 ? 0 : 80;
-            const grand = sub + deliveryFee;
+            const addrLower = String(session?.address || '').toLowerCase();
+            const initialZone = (addrLower && !addrLower.includes('naogaon') && !addrLower.includes('rajshahi')) ? 'outside' : 'inside';
+            const initialFee = initialZone === 'inside' ? 60 : 120;
+            const grand = sub + initialFee;
+
             studioModalKicker.textContent = 'Nationwide Delivery · Bangladesh';
             studioModalTitle.textContent = 'Confirm Your Order';
             studioModalBody.innerHTML = `
-              <p style="margin-top:0">Subtotal: <strong>${fmtPriceFull(sub)}</strong> &middot; Delivery: <strong>${deliveryFee === 0 ? 'Complimentary' : fmtPriceFull(deliveryFee)}</strong> &middot; Total: <strong>${fmtPriceFull(grand)}</strong></p>
-              <form class="studio-form" id="checkoutForm">
+              <form class="studio-form" id="checkoutForm" novalidate>
+                <div id="coErrorBox"></div>
+
                 <label class="studio-field-label" for="coName">Recipient Name</label>
-                <input class="studio-field" id="coName" type="text" required value="${escapeHtml(session?.name || '')}" />
+                <input class="studio-field" id="coName" type="text" required placeholder="Full name" value="${escapeHtml(session?.name || '')}" />
+
                 <label class="studio-field-label" for="coPhone">Phone Number</label>
-                <input class="studio-field" id="coPhone" type="tel" required value="${escapeHtml(session?.phone || '')}" />
+                <input class="studio-field" id="coPhone" type="tel" required placeholder="01XXXXXXXXX" value="${escapeHtml(session?.phone || '')}" />
+
                 <label class="studio-field-label" for="coAddr">Delivery Address</label>
-                <input class="studio-field" id="coAddr" type="text" required value="${escapeHtml(session?.address || '')}" />
-                <label class="studio-field-label" for="coPay">Payment Method</label>
-                <select class="studio-field" id="coPay">
-                  <option value="Cash on Delivery">Cash on Delivery</option>
-                  <option value="bKash / Nagad Advance">bKash / Nagad Advance</option>
+                <input class="studio-field" id="coAddr" type="text" required placeholder="House, road, area, district" value="${escapeHtml(session?.address || '')}" />
+
+                <label class="studio-field-label" for="coZone">Delivery Area</label>
+                <select class="studio-field" id="coZone">
+                  <option value="inside" ${initialZone === 'inside' ? 'selected' : ''}>Inside Naogaon / Rajshahi (৳60)</option>
+                  <option value="outside" ${initialZone === 'outside' ? 'selected' : ''}>Outside Naogaon / Rajshahi (৳120)</option>
                 </select>
-                <input class="studio-field" id="coNote" type="text" placeholder="Optional gift card note or bKash reference" />
-                <button type="submit" class="studio-submit">Place Order (${fmtPriceFull(grand)})</button>
+
+                <div class="co-summary-box">
+                  <div class="co-summary-row">
+                    <span>Subtotal</span>
+                    <span id="coSummarySub">${fmtPriceFull(sub)}</span>
+                  </div>
+                  <div class="co-summary-row">
+                    <span>Delivery Fee</span>
+                    <span id="coSummaryFee">${fmtPriceFull(initialFee)}</span>
+                  </div>
+                  <div class="co-summary-row is-total">
+                    <span>Total Payable</span>
+                    <span id="coSummaryTotal">${fmtPriceFull(grand)}</span>
+                  </div>
+                </div>
+
+                <div class="studio-field-label" style="margin-bottom:-2px">Payment Method</div>
+                <input type="hidden" id="coPayMethod" value="Cash on Delivery (COD)" />
+                <div class="co-pay-options" role="radiogroup" aria-label="Payment method">
+                  <button type="button" class="co-pay-opt is-selected" data-pay-opt="Cash on Delivery (COD)" aria-pressed="true">
+                    <span class="co-pay-opt-title">Cash on Delivery (COD)</span>
+                    <span class="co-pay-opt-sub">Pay cash upon delivery</span>
+                  </button>
+                  <button type="button" class="co-pay-opt" data-pay-opt="bKash / Nagad (Manual)" aria-pressed="false">
+                    <span class="co-pay-opt-title">bKash / Nagad (Manual)</span>
+                    <span class="co-pay-opt-sub">Send Money &amp; enter TrxID</span>
+                  </button>
+                </div>
+
+                <div id="coCodNote" style="font-size:12px;color:var(--muted);padding:2px 2px">
+                  Pay the full amount in cash when your handmade bangle set is delivered.
+                </div>
+
+                <div class="co-mfs-panel" id="coMfsPanel" style="display:none">
+                  <div style="font-size:12px;color:#5A5148;line-height:1.4">
+                    Use <strong>Send Money</strong> to either studio number below, then enter your sender number and Transaction ID (TrxID):
+                  </div>
+                  <div class="co-wallet-row">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);font-weight:600">bKash (Send Money)</div>
+                      <div class="co-wallet-num" id="coBkashNum">${escapeHtml(paymentWallets.bkashNumber)}</div>
+                    </div>
+                    <button type="button" class="co-copy-btn" data-copy-wallet="bkash">Copy</button>
+                  </div>
+                  <div class="co-wallet-row">
+                    <div>
+                      <div style="font-size:11px;color:var(--muted);font-weight:600">Nagad (Send Money)</div>
+                      <div class="co-wallet-num" id="coNagadNum">${escapeHtml(paymentWallets.nagadNumber)}</div>
+                    </div>
+                    <button type="button" class="co-copy-btn" data-copy-wallet="nagad">Copy</button>
+                  </div>
+
+                  <label class="studio-field-label" for="coSenderNumber">Sender Number</label>
+                  <input class="studio-field" id="coSenderNumber" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" />
+
+                  <label class="studio-field-label" for="coTrxId">Transaction ID (TrxID)</label>
+                  <input class="studio-field" id="coTrxId" type="text" placeholder="e.g., 9K7A4B2C1D" />
+                </div>
+
+                <button type="submit" class="studio-submit" id="coSubmitBtn">Place Order (${fmtPriceFull(grand)})</button>
               </form>
             `;
+
+            const coZoneEl = document.getElementById('coZone');
+            const coFeeEl = document.getElementById('coSummaryFee');
+            const coTotalEl = document.getElementById('coSummaryTotal');
+            const coSubmitBtn = document.getElementById('coSubmitBtn');
+            coZoneEl.addEventListener('change', () => {
+              const fee = coZoneEl.value === 'inside' ? 60 : 120;
+              const nextGrand = sub + fee;
+              coFeeEl.textContent = fmtPriceFull(fee);
+              coTotalEl.textContent = fmtPriceFull(nextGrand);
+              coSubmitBtn.textContent = `Place Order (${fmtPriceFull(nextGrand)})`;
+            });
           }
 
           studioModalBackdrop.classList.add('is-open');
@@ -5141,6 +5363,45 @@
           const authTabBtn = e.target.closest('[data-auth-tab]');
           if (authTabBtn) {
             openStudioModal('auth', { tab: authTabBtn.dataset.authTab });
+            return;
+          }
+          const payOptBtn = e.target.closest('[data-pay-opt]');
+          if (payOptBtn) {
+            const chosen = payOptBtn.dataset.payOpt;
+            const hiddenPay = document.getElementById('coPayMethod');
+            const mfsPanel = document.getElementById('coMfsPanel');
+            const codNote = document.getElementById('coCodNote');
+            const senderIn = document.getElementById('coSenderNumber');
+            const trxIn = document.getElementById('coTrxId');
+            const errBox = document.getElementById('coErrorBox');
+            if (errBox) errBox.innerHTML = '';
+            if (hiddenPay) hiddenPay.value = chosen;
+            studioModalBody.querySelectorAll('[data-pay-opt]').forEach(btn => {
+              const active = btn.dataset.payOpt === chosen;
+              btn.classList.toggle('is-selected', active);
+              btn.setAttribute('aria-pressed', String(active));
+            });
+            const isManual = chosen === 'bKash / Nagad (Manual)';
+            if (mfsPanel) mfsPanel.style.display = isManual ? 'flex' : 'none';
+            if (codNote) codNote.style.display = isManual ? 'none' : 'block';
+            if (senderIn) senderIn.required = isManual;
+            if (trxIn) trxIn.required = isManual;
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy-wallet]');
+          if (copyBtn) {
+            const kind = copyBtn.dataset.copyWallet;
+            const num = kind === 'bkash' ? paymentWallets.bkashNumber : paymentWallets.nagadNumber;
+            const label = kind === 'bkash' ? 'bKash' : 'Nagad';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(num).then(() => {
+                showToast(`${label} number copied: ${num}`);
+              }).catch(() => {
+                showToast(`${label} number: ${num}`);
+              });
+            } else {
+              showToast(`${label} number: ${num}`);
+            }
             return;
           }
           if (e.target.closest('#logoutFromModalBtn')) {
@@ -5242,8 +5503,39 @@
             const cName = document.getElementById('coName').value.trim();
             const cPhone = document.getElementById('coPhone').value.trim();
             const cAddr = document.getElementById('coAddr').value.trim();
-            const payMethod = document.getElementById('coPay').value;
-            const payNote = document.getElementById('coNote').value.trim();
+            const zoneVal = document.getElementById('coZone').value;
+            const payMethod = document.getElementById('coPayMethod').value;
+            const senderInputEl = document.getElementById('coSenderNumber');
+            const trxInputEl = document.getElementById('coTrxId');
+            const errBox = document.getElementById('coErrorBox');
+
+            const isManualMfs = payMethod === 'bKash / Nagad (Manual)';
+            const rawSender = (senderInputEl?.value || '').replace(/[\s-]/g, '').trim();
+            const trxId = (trxInputEl?.value || '').trim();
+
+            if (!cName || !cPhone || !cAddr) {
+              if (errBox) {
+                errBox.innerHTML = `<div class="studio-error">Please enter your recipient name, phone number, and delivery address.</div>`;
+              }
+              return;
+            }
+
+            if (isManualMfs) {
+              if (!/^01[3-9]\d{8}$/.test(rawSender)) {
+                if (errBox) {
+                  errBox.innerHTML = `<div class="studio-error">Please enter a valid 11-digit Bangladeshi Sender Number (e.g., 01XXXXXXXXX).</div>`;
+                }
+                senderInputEl?.focus();
+                return;
+              }
+              if (!trxId) {
+                if (errBox) {
+                  errBox.innerHTML = `<div class="studio-error">Please enter your Transaction ID (TrxID) for verification.</div>`;
+                }
+                trxInputEl?.focus();
+                return;
+              }
+            }
 
             const orderItems = cart.map(item => {
               const p = findProduct(item.productId);
@@ -5256,8 +5548,9 @@
               };
             });
             const sub = orderItems.reduce((s, it) => s + it.price * it.qty, 0);
-            const delivery = sub >= 1500 ? 0 : 80;
-            const total = sub + delivery;
+            const deliveryZone = zoneVal === 'inside' ? 'Inside Naogaon / Rajshahi' : 'Outside Naogaon / Rajshahi';
+            const deliveryFee = zoneVal === 'inside' ? 60 : 120;
+            const total = sub + deliveryFee;
 
             const orderId = `#MA-${1040 + orders.length + Math.floor(Math.random() * 50)}`;
             const nowIso = new Date().toISOString();
@@ -5268,9 +5561,14 @@
               customerEmail: session?.email || '',
               phone: cPhone,
               address: cAddr,
+              deliveryZone,
+              deliveryFee,
+              subtotal: sub,
               items: orderItems,
               total,
-              paymentMethod: payNote ? `${payMethod} (${payNote})` : payMethod,
+              paymentMethod: payMethod,
+              senderNumber: isManualMfs ? rawSender : '',
+              trxId: isManualMfs ? trxId : '',
               status: 'Pending',
               date: nowIso,
               createdAt: nowIso
@@ -5278,14 +5576,26 @@
 
             orders.unshift(newOrder);
             writeStorage(KEYS.ORDERS, orders);
+            if (senderInputEl) senderInputEl.value = '';
+            if (trxInputEl) trxInputEl.value = '';
             cart = [];
             renderCart();
             closeDrawer();
 
             studioModalBody.innerHTML = `
-              <p><strong>Order ${escapeHtml(orderId)} Confirmed</strong></p>
+              <p style="margin-top:0"><strong>Order ${escapeHtml(orderId)} Confirmed</strong></p>
               <p>Thank you, ${escapeHtml(cName)}. Our Hat Naogaon studio will review your bangle sizes and reach out shortly to confirm dispatch.</p>
-              <button type="button" class="studio-submit" id="doneOrderBtn" style="width:100%;margin-top:8px">Return to Rail</button>
+              <div class="co-summary-box" style="margin-bottom:12px">
+                <div class="co-summary-row"><span>Subtotal</span><span>${fmtPriceFull(sub)}</span></div>
+                <div class="co-summary-row"><span>Delivery (${escapeHtml(deliveryZone)})</span><span>${fmtPriceFull(deliveryFee)}</span></div>
+                <div class="co-summary-row is-total"><span>Total</span><span>${fmtPriceFull(total)}</span></div>
+                <div class="co-summary-row" style="padding-top:4px"><span>Payment Method</span><span><strong>${escapeHtml(payMethod)}</strong></span></div>
+                ${isManualMfs ? `
+                  <div class="co-summary-row"><span>Sender Number</span><span>${escapeHtml(rawSender)}</span></div>
+                  <div class="co-summary-row"><span>Transaction ID (TrxID)</span><span><strong>${escapeHtml(trxId)}</strong></span></div>
+                ` : ''}
+              </div>
+              <button type="button" class="studio-submit" id="doneOrderBtn" style="width:100%;margin-top:4px">Return to Rail</button>
             `;
             document.getElementById('doneOrderBtn').addEventListener('click', closeStudioModal);
             return;
@@ -5507,6 +5817,21 @@
             syncBrandLogo();
           } else if (adminTab === 'orders') {
             adminMain.innerHTML = `
+              <div class="admin-card" style="margin-bottom:20px">
+                <h3 class="admin-card-title">Payment Wallets (bKash &amp; Nagad Send Money)</h3>
+                <form class="admin-wallet-grid" id="adminWalletForm">
+                  <div>
+                    <label class="studio-field-label" for="adminBkashInput" style="display:block;margin-bottom:4px">bKash Number</label>
+                    <input class="studio-field" id="adminBkashInput" type="tel" required placeholder="01XXXXXXXXX" value="${escapeHtml(paymentWallets.bkashNumber)}" />
+                  </div>
+                  <div>
+                    <label class="studio-field-label" for="adminNagadInput" style="display:block;margin-bottom:4px">Nagad Number</label>
+                    <input class="studio-field" id="adminNagadInput" type="tel" required placeholder="01XXXXXXXXX" value="${escapeHtml(paymentWallets.nagadNumber)}" />
+                  </div>
+                  <button type="submit" class="studio-submit" style="margin-top:0">Save Wallets</button>
+                </form>
+              </div>
+
               <div class="admin-card">
                 <h3 class="admin-card-title">Customer Orders (${orders.length})</h3>
                 ${orders.length === 0 ? `<p style="color:var(--muted);margin:0">No customer orders recorded yet. Orders placed from the bag drawer will appear here.</p>` : `
@@ -5518,6 +5843,7 @@
                           <th>Customer</th>
                           <th>Phone &amp; Address</th>
                           <th>Items &amp; Sizes</th>
+                          <th>Payment &amp; Verification</th>
                           <th>Total</th>
                           <th>Status</th>
                         </tr>
@@ -5527,10 +5853,18 @@
                           <tr>
                             <td><strong>${escapeHtml(o.id)}</strong><br /><span style="font-size:11.5px;color:#746A5E">${new Date(o.date || o.createdAt).toLocaleDateString('en-US')}</span></td>
                             <td>${escapeHtml(o.customer || o.customerName)}<br /><span style="font-size:11.5px;color:#746A5E">${escapeHtml(o.customerEmail || 'Customer')}</span></td>
-                            <td>${escapeHtml(o.phone)}<br /><span style="font-size:12px;color:#746A5E">${escapeHtml(o.address)}</span></td>
+                            <td>
+                              ${escapeHtml(o.phone)}<br />
+                              <span style="font-size:12px;color:#746A5E">${escapeHtml(o.address)}</span>
+                              ${o.deliveryZone ? `<div style="font-size:11px;color:#746A5E;margin-top:2px">${escapeHtml(o.deliveryZone)} (${fmtPriceShort(o.deliveryFee || 0)})</div>` : ''}
+                            </td>
                             <td>
                               ${o.items.map(it => `<div>${escapeHtml(it.name)} &mdash; Size ${escapeHtml(it.size)} &times; ${it.qty}</div>`).join('')}
-                              <div style="font-size:11.5px;color:#746A5E;margin-top:3px">${escapeHtml(o.paymentMethod || 'Cash on Delivery')}</div>
+                            </td>
+                            <td>
+                              <strong>${escapeHtml(o.paymentMethod || 'Cash on Delivery (COD)')}</strong>
+                              ${o.senderNumber ? `<div style="font-size:11.5px;color:#5A5148;margin-top:3px">Sender: ${escapeHtml(o.senderNumber)}</div>` : ''}
+                              ${o.trxId ? `<div class="admin-trx-badge">TrxID: ${escapeHtml(o.trxId)}</div>` : ''}
                             </td>
                             <td><strong>${fmtPriceFull(o.total)}</strong></td>
                             <td>
@@ -5582,6 +5916,20 @@
         }
 
         adminMain.addEventListener('submit', (e) => {
+          if (e.target.id === 'adminWalletForm') {
+            e.preventDefault();
+            const bkash = document.getElementById('adminBkashInput').value.replace(/[\s-]/g, '').trim();
+            const nagad = document.getElementById('adminNagadInput').value.replace(/[\s-]/g, '').trim();
+            if (!/^01[3-9]\d{8}$/.test(bkash) || !/^01[3-9]\d{8}$/.test(nagad)) {
+              showToast('Enter valid 11-digit bKash and Nagad numbers (01XXXXXXXXX)');
+              return;
+            }
+            paymentWallets = { bkashNumber: bkash, nagadNumber: nagad };
+            writeStorage(KEYS.WALLETS, paymentWallets);
+            showToast('Payment wallet numbers updated');
+            return;
+          }
+
           if (e.target.id !== 'adminProductForm') return;
           e.preventDefault();
 
