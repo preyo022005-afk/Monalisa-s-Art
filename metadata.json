@@ -1,0 +1,6 @@
+{
+  "name": "Monalisa’s Art — Creative Hands | Handmade Bangles",
+  "description": "Luxury handmade silk-thread bangle boutique hero featuring an interactive curved brass bangle rail, quick-view customizer, and slide-over bag.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
