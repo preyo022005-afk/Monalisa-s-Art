@@ -23,13 +23,13 @@
     />
     <style>
       :root {
-        --bg: #FAF4E8;
-        --util-bg: #F2E2C9;
+        --bg: #FAF8F5;
+        --util-bg: #F3F0EB;
         --ink: #1A1716;
         --muted: #6C5D4F;
-        --hairline: #D7C3A6;
-        --search-bg: #EFE1CA;
-        --tag-bg: #F8EFE0;
+        --hairline: #E2DDD5;
+        --search-bg: #F0ECE6;
+        --tag-bg: #FAF8F5;
         --btn: #141110;
         --accent-gold: #B07B2B;
         --accent-silk: #8C2420;
@@ -141,10 +141,7 @@
         pointer-events: none;
         z-index: 0;
         background:
-          radial-gradient(ellipse 76% 48% at 50% 42%, rgba(214, 158, 68, 0.25) 0%, rgba(214, 158, 68, 0.08) 48%, transparent 74%),
-          radial-gradient(ellipse 52% 40% at 14% 46%, rgba(166, 52, 46, 0.14) 0%, transparent 70%),
-          radial-gradient(ellipse 50% 38% at 86% 48%, rgba(196, 132, 46, 0.15) 0%, transparent 70%),
-          linear-gradient(180deg, rgba(244, 230, 206, 0.30) 0%, rgba(250, 244, 232, 0) 26%, rgba(240, 222, 194, 0.42) 100%);
+          radial-gradient(ellipse 68% 44% at 50% 42%, rgba(255, 255, 255, 0.72) 0%, rgba(246, 243, 238, 0.25) 60%, transparent 100%);
       }
 
       body.qv-open .stage {
@@ -161,9 +158,9 @@
         right: 0;
         height: calc(31 * var(--u) + var(--safe-top));
         padding-top: var(--safe-top);
-        background: linear-gradient(90deg, #F3E4CA 0%, #F7EBDA 50%, #F0DEC1 100%);
-        border-bottom: 1.5px solid rgba(176, 123, 43, 0.36);
-        box-shadow: 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(140, 96, 36, 0.08);
+        background: #F4F1EC;
+        border-bottom: 1px solid rgba(176, 123, 43, 0.22);
+        box-shadow: 0 calc(1 * var(--u)) calc(6 * var(--u)) rgba(26, 23, 22, 0.04);
         display: flex;
         align-items: center;
         justify-content: flex-end;
@@ -255,7 +252,7 @@
         width: calc(44 * var(--u));
         height: calc(44 * var(--u));
         border-radius: 50%;
-        background: #FFF9EE;
+        background: #FBF9F6;
         border: 1.5px solid rgba(176, 123, 43, 0.42);
         box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(140, 96, 36, 0.14);
         overflow: hidden;
@@ -382,7 +379,7 @@
         width: calc(206 * var(--u));
         padding-left: calc(16 * var(--u));
         gap: calc(8 * var(--u));
-        background: #EBDBC1;
+        background: #EBE7E0;
         border-color: rgba(140, 36, 32, 0.32);
       }
 
@@ -715,7 +712,7 @@
         top: calc(52 * var(--u));
         width: calc(38 * var(--u));
         height: calc(19 * var(--u));
-        background: linear-gradient(175deg, #FBF2E1 0%, #EBDAC0 100%);
+        background: linear-gradient(175deg, #FCFBF8 0%, #F1EDE6 100%);
         border: 0.7px solid rgba(176, 123, 43, 0.38);
         border-radius: calc(2 * var(--u));
         box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(64, 34, 18, .22), 0 calc(0.6 * var(--u)) calc(1.5 * var(--u)) rgba(44, 31, 20, .14);
@@ -785,7 +782,7 @@
         width: calc(1080 * var(--u));
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        background: linear-gradient(90deg, rgba(242, 226, 198, 0.22), rgba(255, 249, 238, 0.55), rgba(242, 226, 198, 0.22));
+        background: linear-gradient(90deg, rgba(250, 248, 245, 0.25), rgba(255, 255, 255, 0.68), rgba(250, 248, 245, 0.25));
         border-top: 1px solid rgba(176, 123, 43, 0.42);
         border-bottom: 1px solid rgba(176, 123, 43, 0.42);
         padding: calc(12 * var(--u)) 0;
@@ -990,7 +987,7 @@
         width: calc(140 * var(--u));
         height: calc(3 * var(--u));
         border-radius: 999px;
-        background: #E2D1B7;
+        background: #E4E0D8;
         z-index: 10;
       }
 
@@ -1045,7 +1042,7 @@
         inset: 0;
         pointer-events: none;
         opacity: 0;
-        background: linear-gradient(180deg, #FAF4E8 0%, #F7EFE0 100%);
+        background: #FAF8F5;
         z-index: 30;
         transition: opacity 0.25s ease;
       }
@@ -1064,11 +1061,11 @@
         padding: 0 calc(15 * var(--u));
         border-radius: 999px;
         border: 1.5px solid rgba(140, 36, 32, 0.45);
-        background: rgba(255, 249, 239, 0.94);
+        background: rgba(251, 249, 246, 0.96);
         color: #5C1B17;
         font-size: calc(13 * var(--u));
         font-weight: 600;
-        box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(92, 54, 24, 0.08);
+        box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(26, 23, 22, 0.06);
         display: inline-flex;
         align-items: center;
         gap: calc(6 * var(--u));
@@ -1092,7 +1089,7 @@
         cursor: ew-resize;
         overflow: hidden;
         background:
-          radial-gradient(ellipse 84% 72% at 50% 44%, rgba(224, 174, 88, 0.28) 0%, rgba(154, 48, 40, 0.11) 46%, rgba(240, 224, 198, 0.22) 78%, rgba(235, 217, 190, 0.34) 100%);
+          radial-gradient(ellipse 76% 64% at 50% 44%, rgba(255, 255, 255, 0.85) 0%, rgba(246, 243, 238, 0.45) 62%, #F6F4F0 100%);
         border-right: 1px solid rgba(176, 123, 43, 0.20);
       }
 
@@ -1191,9 +1188,9 @@
         gap: calc(10 * var(--u));
         padding: calc(6 * var(--u)) calc(12 * var(--u));
         border-radius: 999px;
-        background: rgba(255, 248, 236, 0.94);
-        border: 1px solid rgba(176, 123, 43, 0.36);
-        box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(92, 54, 24, 0.14);
+        background: rgba(251, 249, 246, 0.95);
+        border: 1px solid rgba(176, 123, 43, 0.30);
+        box-shadow: 0 calc(10 * var(--u)) calc(26 * var(--u)) rgba(26, 23, 22, 0.08);
         backdrop-filter: blur(8px);
         z-index: 36;
       }
@@ -1215,7 +1212,7 @@
       }
 
       .qv-ctrl-btn:hover {
-        background: #F1E1C6;
+        background: #EFECE6;
       }
 
       .qv-ctrl-btn.is-active {
@@ -1267,7 +1264,7 @@
       }
 
       .qv-zoom-icon-btn:hover:not(:disabled) {
-        background: #F1E1C6;
+        background: #EFECE6;
       }
 
       .qv-zoom-icon-btn:disabled {
@@ -1411,8 +1408,8 @@
         height: calc(44 * var(--u));
         min-height: 44px;
         border-radius: 999px;
-        border: 1.5px solid rgba(176, 123, 43, 0.38);
-        background: #FFF9EE;
+        border: 1.5px solid rgba(176, 123, 43, 0.34);
+        background: #FBF9F6;
         font-size: calc(14 * var(--u));
         font-weight: 500;
         color: #3D251C;
@@ -1749,16 +1746,20 @@
       .studio-modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(26, 23, 22, 0.34);
+        background: rgba(26, 23, 22, 0.38);
         backdrop-filter: blur(5px);
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 16px;
+        padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.24s ease;
-        z-index: 70;
+        z-index: 75;
       }
 
       .studio-modal-backdrop.is-open {
@@ -1768,8 +1769,10 @@
 
       .studio-modal {
         width: min(500px, 95vw);
-        max-height: 88vh;
+        max-height: min(88dvh, 88vh);
         overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
         -webkit-overflow-scrolling: touch;
         background: var(--bg);
         border: 1px solid var(--hairline);
@@ -1961,7 +1964,7 @@
       .co-summary-box {
         border: 1px solid var(--hairline);
         border-radius: 10px;
-        background: #F6F1E7;
+        background: #F5F2EC;
         padding: 10px 13px;
         font-size: 12.5px;
         color: var(--ink);
@@ -1999,7 +2002,7 @@
         padding: 10px 12px;
         border-radius: 9px;
         border: 1px solid var(--hairline);
-        background: #FDFBF7;
+        background: #FBF9F6;
         text-align: left;
         transition: border-color 0.18s ease, background-color 0.18s ease;
       }
@@ -2023,7 +2026,7 @@
       .co-mfs-panel {
         border: 1px solid var(--hairline);
         border-radius: 10px;
-        background: #FDFBF7;
+        background: #FBF9F6;
         padding: 12px;
         display: flex;
         flex-direction: column;
@@ -2037,7 +2040,7 @@
         gap: 8px;
         padding: 8px 10px;
         border-radius: 8px;
-        background: #FAF7F2;
+        background: #F5F2EC;
         border: 1px solid var(--hairline);
       }
 
@@ -2778,6 +2781,19 @@
         aside.drawer {
           width: 100vw;
         }
+
+        .studio-modal-backdrop {
+          align-items: flex-end;
+          padding: calc(12px + var(--safe-top)) 10px calc(10px + var(--safe-bottom));
+        }
+
+        .studio-modal {
+          width: 100%;
+          max-width: 500px;
+          max-height: min(90dvh, 90vh);
+          padding: 20px 18px calc(24px + var(--safe-bottom));
+          border-radius: 16px;
+        }
       }
     </style>
   </head>
@@ -3023,24 +3039,24 @@
           </div>
         </div>
       </section>
+    </div>
 
-      <!-- Studio Modal (Atelier, Size Guide, Custom Gifts, Auth, My Orders, Checkout) -->
-      <div class="studio-modal-backdrop" id="studioModalBackdrop" aria-hidden="true">
-        <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studioModalTitle">
-          <div class="studio-modal-top">
-            <div>
-              <div class="studio-modal-kicker" id="studioModalKicker">Monalisa’s Art · Creative Hands</div>
-              <h3 class="studio-modal-title" id="studioModalTitle">The Atelier</h3>
-            </div>
-            <button type="button" class="studio-modal-x" id="studioModalClose" aria-label="Close modal">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-                <line x1="2" y1="2" x2="12" y2="12"></line>
-                <line x1="12" y1="2" x2="2" y2="12"></line>
-              </svg>
-            </button>
+    <!-- Studio Modal (Atelier, Size Guide, Custom Gifts, Auth, My Orders, Checkout) -->
+    <div class="studio-modal-backdrop" id="studioModalBackdrop" aria-hidden="true">
+      <div class="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studioModalTitle">
+        <div class="studio-modal-top">
+          <div>
+            <div class="studio-modal-kicker" id="studioModalKicker">Monalisa’s Art · Creative Hands</div>
+            <h3 class="studio-modal-title" id="studioModalTitle">The Atelier</h3>
           </div>
-          <div class="studio-modal-body" id="studioModalBody"></div>
+          <button type="button" class="studio-modal-x" id="studioModalClose" aria-label="Close modal">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="2" y1="2" x2="12" y2="12"></line>
+              <line x1="12" y1="2" x2="2" y2="12"></line>
+            </svg>
+          </button>
         </div>
+        <div class="studio-modal-body" id="studioModalBody"></div>
       </div>
     </div>
 
@@ -5166,12 +5182,12 @@
         drawerCloseBtn.addEventListener('click', closeDrawer);
 
         drawerCheckoutBtn.addEventListener('click', () => {
-          if (!session) {
-            pendingPostAuthAction = 'checkout';
-            openStudioModal('auth', { notice: 'Sign in or sign up to complete your order.' });
-          } else {
-            openStudioModal('checkout');
+          if (cart.length === 0) {
+            showToast('Your bag is empty');
+            return;
           }
+          closeDrawer();
+          openStudioModal('checkout');
         });
 
         /* ── Search Pill Filter ── */
@@ -5437,6 +5453,11 @@
               `}
             `;
           } else if (type === 'checkout') {
+            if (cart.length === 0) {
+              showToast('Your bag is empty');
+              return;
+            }
+            closeDrawer();
             const sub = cart.reduce((sum, item) => {
               const p = findProduct(item.productId);
               return sum + (p ? p.price * item.qty : 0);
@@ -5447,9 +5468,15 @@
             const grand = sub + initialFee;
 
             studioModalKicker.textContent = 'Naogaon Sadar & Nationwide Delivery';
-            studioModalTitle.textContent = 'Confirm Your Order';
+            studioModalTitle.textContent = 'Place Order';
             studioModalBody.innerHTML = `
               <form class="studio-form" id="checkoutForm" novalidate>
+                ${!session ? `
+                  <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0">
+                    <span>Direct express checkout</span>
+                    <button type="button" id="coQuickSignInBtn" style="color:var(--accent-silk);font-weight:600;text-decoration:underline;white-space:nowrap">Sign in to prefill</button>
+                  </div>
+                ` : ''}
                 <div id="coErrorBox"></div>
 
                 <label class="studio-field-label" for="coName">Recipient Name</label>
@@ -5537,6 +5564,8 @@
 
           studioModalBackdrop.classList.add('is-open');
           studioModalBackdrop.setAttribute('aria-hidden', 'false');
+          const modalDialog = studioModalBackdrop.querySelector('.studio-modal');
+          if (modalDialog) modalDialog.scrollTop = 0;
         }
 
         function closeStudioModal() {
@@ -5576,6 +5605,16 @@
             if (codNote) codNote.style.display = isManual ? 'none' : 'block';
             if (senderIn) senderIn.required = isManual;
             if (trxIn) trxIn.required = isManual;
+            if (isManual && mfsPanel && typeof mfsPanel.scrollIntoView === 'function') {
+              requestAnimationFrame(() => {
+                mfsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              });
+            }
+            return;
+          }
+          if (e.target.closest('#coQuickSignInBtn')) {
+            pendingPostAuthAction = 'checkout';
+            openStudioModal('auth', { notice: 'Sign in or sign up to prefill your saved details.' });
             return;
           }
           const copyBtn = e.target.closest('[data-copy-wallet]');
