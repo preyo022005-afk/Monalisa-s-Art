@@ -24,13 +24,15 @@
     <style>
       :root {
         --bg: #FAF7F2;
-        --util-bg: #EFEBE4;
+        --util-bg: #EFEAE1;
         --ink: #1A1716;
         --muted: #746A5E;
-        --hairline: #DDD5C9;
-        --search-bg: #EDE8DF;
+        --hairline: #DDD3C5;
+        --search-bg: #EDE7DC;
         --tag-bg: #F6F1E7;
-        --btn: #0E0D0C;
+        --btn: #141110;
+        --accent-gold: #A67C3B;
+        --accent-silk: #7D2923;
         --u: 1px;
         --safe-top: env(safe-area-inset-top, 0px);
         --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -131,6 +133,18 @@
         transition: opacity 0.45s cubic-bezier(.22, 1, .36, 1), filter 0.45s cubic-bezier(.22, 1, .36, 1);
       }
 
+      .stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(ellipse 68% 42% at 50% 42%, rgba(212, 168, 92, 0.11) 0%, transparent 70%),
+          radial-gradient(ellipse 46% 36% at 18% 48%, rgba(145, 52, 44, 0.065) 0%, transparent 68%),
+          radial-gradient(ellipse 44% 34% at 84% 46%, rgba(182, 126, 58, 0.075) 0%, transparent 68%);
+      }
+
       body.qv-open .stage {
         opacity: 0;
         filter: blur(8px);
@@ -146,6 +160,7 @@
         height: calc(31 * var(--u) + var(--safe-top));
         padding-top: var(--safe-top);
         background: var(--util-bg);
+        border-bottom: 1px solid rgba(166, 124, 59, 0.16);
         display: flex;
         align-items: center;
         justify-content: flex-end;
@@ -315,8 +330,8 @@
         left: 0;
         right: 0;
         bottom: calc(-4 * var(--u));
-        height: 1px;
-        background: var(--ink);
+        height: 1.5px;
+        background: linear-gradient(90deg, var(--accent-silk), var(--accent-gold));
         transform: scaleX(0);
         transform-origin: left center;
         transition: transform 0.22s cubic-bezier(.22, 1, .36, 1);
@@ -458,7 +473,8 @@
         min-width: calc(18 * var(--u));
         padding: 0 calc(4 * var(--u));
         border-radius: 999px;
-        background: var(--btn);
+        background: linear-gradient(135deg, #8C2A24, #5E1713);
+        box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(125, 41, 35, 0.28);
         color: #FFFFFF;
         font-size: calc(10.5 * var(--u));
         font-weight: 600;
@@ -753,8 +769,8 @@
         width: calc(1080 * var(--u));
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        border-top: 1px solid var(--hairline);
-        border-bottom: 1px solid var(--hairline);
+        border-top: 1px solid rgba(166, 124, 59, 0.24);
+        border-bottom: 1px solid rgba(166, 124, 59, 0.24);
         padding: calc(12 * var(--u)) 0;
         z-index: 5;
       }
@@ -770,7 +786,7 @@
       }
 
       .craft-pillar + .craft-pillar {
-        border-left: 1px solid var(--hairline);
+        border-left: 1px solid rgba(166, 124, 59, 0.22);
       }
 
       .craft-pillar-head {
@@ -783,7 +799,7 @@
       .craft-pillar-icon {
         width: calc(15 * var(--u));
         height: calc(15 * var(--u));
-        color: #8A6D3B;
+        color: #9C6932;
         flex-shrink: 0;
         transition: transform 0.28s cubic-bezier(.22, 1, .36, 1);
       }
@@ -796,7 +812,7 @@
         font-size: calc(10.5 * var(--u));
         font-weight: 600;
         letter-spacing: 0.16em;
-        color: #5A5148;
+        color: #5C4432;
       }
 
       .craft-pillar-desc {
@@ -837,8 +853,8 @@
         font-family: "Cormorant Garamond", Georgia, serif;
         font-style: italic;
         font-size: calc(17 * var(--u));
-        color: #9A8F82;
-        opacity: 0.78;
+        color: #8E755E;
+        opacity: 0.84;
         white-space: nowrap;
         letter-spacing: 0.02em;
       }
@@ -921,7 +937,7 @@
 
       .ft-label-price {
         font-weight: 600;
-        color: var(--ink);
+        color: var(--accent-silk);
         font-variant-numeric: tabular-nums;
       }
 
@@ -929,7 +945,7 @@
         margin-top: calc(5 * var(--u));
         height: 1.5px;
         width: calc(120 * var(--u));
-        background: linear-gradient(90deg, #9B7B4A, transparent);
+        background: linear-gradient(90deg, var(--accent-silk), var(--accent-gold), transparent);
         transform-origin: left center;
         transform: scaleX(0);
         transition: transform 0.38s cubic-bezier(.22, 1, .36, 1) 0.06s;
@@ -955,8 +971,9 @@
         translate: -50% 0;
         bottom: calc(58 * var(--u) + var(--safe-bottom));
         width: calc(140 * var(--u));
-        height: calc(2 * var(--u));
-        background: #DCD4C8;
+        height: calc(2.5 * var(--u));
+        border-radius: 999px;
+        background: #DCD2C3;
         z-index: 10;
       }
 
@@ -966,7 +983,8 @@
         left: 0;
         width: 58%;
         height: 100%;
-        background: var(--ink);
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent-silk), var(--accent-gold));
         will-change: transform;
       }
 
@@ -1052,6 +1070,7 @@
         touch-action: none;
         cursor: ew-resize;
         overflow: hidden;
+        background: radial-gradient(circle at 50% 44%, rgba(220, 182, 114, 0.13) 0%, rgba(145, 52, 44, 0.045) 42%, transparent 68%);
       }
 
       .qv-stage-area.is-zoomed {
@@ -1067,8 +1086,8 @@
         left: calc(440 * var(--u));
         top: 0;
         width: 1.5px;
-        height: calc(64 * var(--u));
-        background: #7F6743;
+        height: calc(50 * var(--u));
+        background: linear-gradient(180deg, #A98B56, #7F6743);
         transform: translateX(-50%) scaleY(0);
         transform-origin: top center;
         transition: transform 0.45s cubic-bezier(.22, 1, .36, 1) 0.12s, opacity 0.22s ease;
@@ -1086,9 +1105,9 @@
       .qv-img {
         position: absolute;
         left: calc(440 * var(--u));
-        top: calc(62 * var(--u));
-        width: calc(376 * var(--u));
-        height: calc(708 * var(--u));
+        top: calc(46 * var(--u));
+        width: calc(412 * var(--u));
+        height: calc(760 * var(--u));
         transform: translateX(-50%);
         transform-origin: 50% 0;
         will-change: transform, opacity;
@@ -1177,7 +1196,7 @@
       }
 
       .qv-ctrl-btn.is-active {
-        background: var(--btn);
+        background: var(--accent-silk);
         color: #FFFFFF;
       }
 
@@ -1243,7 +1262,7 @@
       .qv-gesture-hint {
         position: absolute;
         left: calc(440 * var(--u));
-        bottom: calc(82 * var(--u) + var(--safe-bottom));
+        bottom: calc(68 * var(--u) + var(--safe-bottom));
         transform: translateX(-50%);
         font-size: calc(11.5 * var(--u));
         color: var(--muted);
@@ -1256,8 +1275,8 @@
         position: absolute;
         left: calc(972 * var(--u));
         width: calc(430 * var(--u));
-        top: 50%;
-        transform: translateY(-42%);
+        top: 52%;
+        transform: translateY(-40%);
         z-index: 35;
       }
 
@@ -1298,8 +1317,9 @@
 
       .qv-price {
         margin: calc(10 * var(--u)) 0 0;
-        font-size: calc(15.5 * var(--u));
+        font-size: calc(16 * var(--u));
         font-weight: 600;
+        color: var(--accent-silk);
         font-variant-numeric: tabular-nums;
       }
 
@@ -1339,7 +1359,7 @@
         right: 0;
         bottom: -1px;
         height: 2px;
-        background: var(--ink);
+        background: linear-gradient(90deg, var(--accent-silk), var(--accent-gold));
       }
 
       .qv-size-head {
@@ -1367,16 +1387,17 @@
         font-weight: 500;
         color: var(--ink);
         font-variant-numeric: tabular-nums;
-        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       }
 
       .qv-size-btn:hover {
-        border-color: var(--ink);
+        border-color: var(--accent-gold);
       }
 
       .qv-size-btn.is-selected {
-        background: var(--btn);
-        border-color: var(--btn);
+        background: #231917;
+        border-color: var(--accent-gold);
+        box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(166, 124, 59, 0.22);
         color: #FFFFFF;
       }
 
@@ -1386,7 +1407,8 @@
         height: calc(58 * var(--u));
         min-height: 48px;
         border-radius: 999px;
-        background: var(--btn);
+        background: linear-gradient(180deg, #251B18 0%, #120E0D 100%);
+        box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(42, 24, 20, 0.16);
         color: #FFFFFF;
         font-size: calc(16 * var(--u));
         font-weight: 600;
@@ -2586,22 +2608,22 @@
           font-size: calc(11.5 * var(--u));
         }
 
-        /* Quick-view mobile stacking with 360° & Zoom Bar */
+        /* Quick-view mobile stacking: larger showcase bangle + shifted details below controls */
         .qv-stage-area {
           width: 100%;
-          height: calc(376 * var(--u) + var(--safe-top));
+          height: calc(426 * var(--u) + var(--safe-top));
         }
 
         .qv-rod {
           left: calc(195 * var(--u));
-          height: calc(28 * var(--u));
+          height: calc(22 * var(--u));
         }
 
         .qv-img {
           left: calc(195 * var(--u));
-          top: calc(26 * var(--u) + var(--safe-top));
-          width: calc(154 * var(--u));
-          height: calc(290 * var(--u));
+          top: calc(18 * var(--u) + var(--safe-top));
+          width: calc(192 * var(--u));
+          height: calc(360 * var(--u));
         }
 
         .qv-controls-bar {
@@ -2648,12 +2670,17 @@
         .qv-info {
           left: calc(20 * var(--u));
           width: calc(350 * var(--u));
-          top: calc(382 * var(--u) + var(--safe-top));
+          top: calc(448 * var(--u) + var(--safe-top));
           transform: none;
         }
 
         .qv-name {
+          margin-top: calc(6 * var(--u));
           font-size: calc(19.5 * var(--u));
+        }
+
+        .qv-price {
+          margin-top: calc(6 * var(--u));
         }
 
         .qv-desc {
@@ -2661,15 +2688,16 @@
         }
 
         .qv-tabs {
-          margin-top: calc(12 * var(--u));
+          margin-top: calc(14 * var(--u));
           gap: calc(20 * var(--u));
         }
 
         .qv-size-head {
-          margin-top: calc(12 * var(--u));
+          margin-top: calc(14 * var(--u));
         }
 
         .qv-sizes {
+          margin-top: calc(9 * var(--u));
           gap: calc(10 * var(--u));
         }
 
@@ -2686,7 +2714,7 @@
         }
 
         .qv-meta {
-          margin-top: calc(12 * var(--u));
+          margin-top: calc(14 * var(--u));
           padding-top: calc(10 * var(--u));
           font-size: calc(12 * var(--u));
         }
@@ -3041,7 +3069,8 @@
           ORDERS: 'monalisa_orders_v1',
           SESSION: 'monalisa_session_v1',
           BRAND_LOGO: 'monalisa_brand_logo_v1',
-          WALLETS: 'monalisa_payment_wallets_v1'
+          WALLETS: 'monalisa_payment_wallets_v1',
+          CART: 'monalisa_cart_v1'
         };
 
         const DEFAULT_WALLETS = {
@@ -3654,10 +3683,10 @@
                     <stop offset="100%" stop-color="${pal.silkMid}" />
                   </linearGradient>
                   <linearGradient id="${id}_cylOverlay" x1="0" y1="0" x2="1" y2="0.18">
-                    <stop offset="0%" stop-color="rgba(14,8,6,${sheen.edge})" />
-                    <stop offset="32%" stop-color="rgba(255,252,244,${sheen.crown})" />
-                    <stop offset="68%" stop-color="rgba(0,0,0,0.08)" />
-                    <stop offset="100%" stop-color="rgba(14,8,6,${sheen.edge})" />
+                    <stop offset="0%" stop-color="rgba(14,8,6,${(sheen.edge * 0.65).toFixed(2)})" />
+                    <stop offset="32%" stop-color="rgba(255,252,244,${(sheen.crown * 0.82).toFixed(2)})" />
+                    <stop offset="68%" stop-color="rgba(0,0,0,0.04)" />
+                    <stop offset="100%" stop-color="rgba(14,8,6,${(sheen.edge * 0.65).toFixed(2)})" />
                   </linearGradient>
                   ${safeImg ? `
                     <mask id="${id}_sideMask">
@@ -3740,11 +3769,11 @@
                     <stop offset="100%" stop-color="${pal.silkDark}" />
                   </linearGradient>
                   <linearGradient id="${id}_cylShade" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="rgba(14,8,6,${sheen.edge})" />
-                    <stop offset="24%" stop-color="rgba(16,10,8,0.12)" />
-                    <stop offset="46%" stop-color="rgba(255,252,246,${sheen.crown})" />
-                    <stop offset="76%" stop-color="rgba(16,10,8,0.14)" />
-                    <stop offset="100%" stop-color="rgba(14,8,6,${sheen.edge})" />
+                    <stop offset="0%" stop-color="rgba(14,8,6,${(sheen.edge * 0.68).toFixed(2)})" />
+                    <stop offset="24%" stop-color="rgba(16,10,8,0.08)" />
+                    <stop offset="46%" stop-color="rgba(255,252,246,${(sheen.crown * 0.82).toFixed(2)})" />
+                    <stop offset="76%" stop-color="rgba(16,10,8,0.09)" />
+                    <stop offset="100%" stop-color="rgba(14,8,6,${(sheen.edge * 0.68).toFixed(2)})" />
                   </linearGradient>
                   <linearGradient id="${id}_vertSheen" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="rgba(0,0,0,${0.30 * sheen.vert})" />
@@ -4465,88 +4494,88 @@
             lastTime = now;
             const dt = Math.min(Math.max(0.01, elapsed / 16.667), 2.5);
 
-            const prevCur = cur;
-            if (coastActive) {
-              cur += scrollVel * dt;
-              target = cur;
-              vel = scrollVel;
-              scrollVel *= Math.pow(0.942, dt);
-              if (Math.abs(scrollVel) < 0.06) {
-                scrollVel = 0;
-                coastActive = false;
+            if (qvIndex === -1) {
+              const prevCur = cur;
+              if (coastActive) {
+                cur += scrollVel * dt;
+                target = cur;
+                vel = scrollVel;
+                scrollVel *= Math.pow(0.942, dt);
+                if (Math.abs(scrollVel) < 0.06) {
+                  scrollVel = 0;
+                  coastActive = false;
+                }
+              } else {
+                const followRate = (dragActive && dragMoved) ? 0.86 : 0.16;
+                const diff = target - cur;
+                if (Math.abs(diff) > 0.02) {
+                  cur += diff * (1 - Math.pow(1 - followRate, dt));
+                } else {
+                  cur = target;
+                }
+                vel = (cur - prevCur) / Math.max(0.001, dt);
+              }
+
+              if (loopSpan > 0 && Math.abs(cur) > loopSpan * 24) {
+                const cycleShift = Math.trunc(cur / loopSpan) * loopSpan;
+                cur -= cycleShift;
+                target -= cycleShift;
+              }
+
+              const targetAngle = Math.max(-7, Math.min(7, -vel * 0.18));
+              const neighborFactor = 1 - Math.pow(1 - 0.16, dt);
+              const damp = Math.pow(0.88, dt);
+              const itemCount = pieces.length;
+              const halfCount = itemCount * 0.5;
+              const gapPx = gap * u;
+              const startPx = start * u;
+              const neighborScale = (gs / 0.48) * u;
+
+              for (let i = 0; i < itemCount; i++) {
+                const p = pieces[i];
+
+                let desiredOffset = 0;
+                if (hoveredIndex !== -1) {
+                  let dist = i - hoveredIndex;
+                  if (dist > halfCount) dist -= itemCount;
+                  else if (dist < -halfCount) dist += itemCount;
+                  desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * neighborScale;
+                }
+                if (Math.abs(desiredOffset - p.offset) > 0.02) {
+                  p.offset += (desiredOffset - p.offset) * neighborFactor;
+                } else {
+                  p.offset = desiredOffset;
+                }
+
+                const rawX = startPx + i * gapPx - cur - wrapAnchor;
+                const wrappedRel = ((rawX % loopSpan) + loopSpan) % loopSpan;
+                const hx = wrapAnchor + wrappedRel + p.offset;
+                const hy = railY(hx) - 3 * u;
+                if (Number.isNaN(p.lastX) || Math.abs(hx - p.lastX) > 0.02 || Math.abs(hy - p.lastY) > 0.02) {
+                  p.lastX = hx;
+                  p.lastY = hy;
+                  p.el.style.transform = `translate3d(${hx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
+                }
+
+                p.av += (targetAngle - p.a) * 0.055 * dt;
+                p.av *= damp;
+                p.a += p.av * dt;
+                if (Math.abs(p.a) < 0.003 && Math.abs(p.av) < 0.003 && Math.abs(targetAngle) < 0.003) {
+                  p.a = 0;
+                  p.av = 0;
+                }
+                if (Number.isNaN(p.lastA) || Math.abs(p.a - p.lastA) > 0.008) {
+                  p.lastA = p.a;
+                  p.sway.style.transform = `rotate(${p.a.toFixed(2)}deg)`;
+                }
+              }
+
+              const cyclicProgress = loopSpan > 0 ? (((cur % loopSpan) + loopSpan) % loopSpan) / loopSpan : 0;
+              if (Math.abs(cyclicProgress - lastProgress) > 0.0005) {
+                lastProgress = cyclicProgress;
+                ftThumb.style.transform = `translate3d(${(cyclicProgress * 72.4138).toFixed(3)}%, 0, 0)`;
               }
             } else {
-              const followRate = (dragActive && dragMoved) ? 0.86 : 0.16;
-              const diff = target - cur;
-              if (Math.abs(diff) > 0.02) {
-                cur += diff * (1 - Math.pow(1 - followRate, dt));
-              } else {
-                cur = target;
-              }
-              vel = (cur - prevCur) / Math.max(0.001, dt);
-            }
-
-            if (loopSpan > 0 && Math.abs(cur) > loopSpan * 24) {
-              const cycleShift = Math.trunc(cur / loopSpan) * loopSpan;
-              cur -= cycleShift;
-              target -= cycleShift;
-            }
-
-            const targetAngle = Math.max(-7, Math.min(7, -vel * 0.18));
-            const neighborFactor = 1 - Math.pow(1 - 0.16, dt);
-            const damp = Math.pow(0.88, dt);
-            const itemCount = pieces.length;
-            const halfCount = itemCount * 0.5;
-            const gapPx = gap * u;
-            const startPx = start * u;
-            const neighborScale = (gs / 0.48) * u;
-
-            for (let i = 0; i < itemCount; i++) {
-              const p = pieces[i];
-
-              let desiredOffset = 0;
-              if (hoveredIndex !== -1) {
-                let dist = i - hoveredIndex;
-                if (dist > halfCount) dist -= itemCount;
-                else if (dist < -halfCount) dist += itemCount;
-                desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * neighborScale;
-              }
-              if (Math.abs(desiredOffset - p.offset) > 0.02) {
-                p.offset += (desiredOffset - p.offset) * neighborFactor;
-              } else {
-                p.offset = desiredOffset;
-              }
-
-              const rawX = startPx + i * gapPx - cur - wrapAnchor;
-              const wrappedRel = ((rawX % loopSpan) + loopSpan) % loopSpan;
-              const hx = wrapAnchor + wrappedRel + p.offset;
-              const hy = railY(hx) - 3 * u;
-              if (Number.isNaN(p.lastX) || Math.abs(hx - p.lastX) > 0.02 || Math.abs(hy - p.lastY) > 0.02) {
-                p.lastX = hx;
-                p.lastY = hy;
-                p.el.style.transform = `translate3d(${hx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
-              }
-
-              p.av += (targetAngle - p.a) * 0.055 * dt;
-              p.av *= damp;
-              p.a += p.av * dt;
-              if (Math.abs(p.a) < 0.003 && Math.abs(p.av) < 0.003 && Math.abs(targetAngle) < 0.003) {
-                p.a = 0;
-                p.av = 0;
-              }
-              if (Number.isNaN(p.lastA) || Math.abs(p.a - p.lastA) > 0.008) {
-                p.lastA = p.a;
-                p.sway.style.transform = `rotate(${p.a.toFixed(2)}deg)`;
-              }
-            }
-
-            const cyclicProgress = loopSpan > 0 ? (((cur % loopSpan) + loopSpan) % loopSpan) / loopSpan : 0;
-            if (Math.abs(cyclicProgress - lastProgress) > 0.0005) {
-              lastProgress = cyclicProgress;
-              ftThumb.style.transform = `translate3d(${(cyclicProgress * 72.4138).toFixed(3)}%, 0, 0)`;
-            }
-
-            if (qvIndex !== -1) {
               if (qvSpinning) {
                 qvAngle = clampAngle(qvAngle + 0.65 * dt);
                 qvTargetAngle = qvAngle;
@@ -4880,15 +4909,19 @@
           setSelectedSize(btn.dataset.size);
         });
 
-        /* ── Cart State (Pre-populated with 2 items) ── */
-        let cart = [
-          { productId: products[0]?.id || 'bangle-0', size: '2.4', qty: 1 },
-          { productId: products[2]?.id || products[0]?.id || 'bangle-2', size: '2.6', qty: 1 }
-        ];
-
+        /* ── Cart State (Persisted in localStorage, never cleared on logout) ── */
         function findProduct(id) {
           return products.find(p => p.id === id) || null;
         }
+
+        const DEFAULT_CART = [
+          { productId: products[0]?.id || 'bangle-0', size: '2.4', qty: 1 },
+          { productId: products[2]?.id || products[0]?.id || 'bangle-2', size: '2.6', qty: 1 }
+        ];
+        const storedCart = readStorage(KEYS.CART, null);
+        let cart = Array.isArray(storedCart)
+          ? storedCart.filter(item => item && typeof item === 'object' && !!findProduct(item.productId) && Number(item.qty) > 0)
+          : DEFAULT_CART.map(item => ({ ...item }));
 
         function syncCartWithCatalog() {
           cart = cart.filter(item => !!findProduct(item.productId));
@@ -4896,6 +4929,7 @@
         }
 
         function renderCart() {
+          writeStorage(KEYS.CART, cart);
           const count = cart.reduce((sum, item) => sum + item.qty, 0);
           bagBadge.textContent = String(count);
           drawerCountChip.textContent = String(count);
@@ -5165,7 +5199,11 @@
 
         function performLogout() {
           session = null;
-          writeStorage(KEYS.SESSION, null);
+          try {
+            localStorage.removeItem(KEYS.SESSION);
+          } catch {
+            writeStorage(KEYS.SESSION, null);
+          }
           closeAdminStudio();
           closeStudioModal();
           renderUtilityBar();
