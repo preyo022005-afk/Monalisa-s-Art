@@ -2892,6 +2892,14 @@
       (() => {
         'use strict';
 
+        /* Fail-safe reveal guard: never allow html.is-loading to leave the hero blank */
+        const revealTimeout = setTimeout(() => {
+          document.documentElement.classList.remove('is-loading');
+        }, 1800);
+        window.addEventListener('error', () => {
+          document.documentElement.classList.remove('is-loading');
+        });
+
         /* ── Storage Keys ── */
         const KEYS = {
           PRODUCTS: 'monalisa_products_v1',
@@ -3091,7 +3099,10 @@
 
         /* ── Application State ── */
         let products = readStorage(KEYS.PRODUCTS, null);
-        if (!Array.isArray(products) || products.length === 0) {
+        products = Array.isArray(products)
+          ? products.filter(p => p && typeof p === 'object' && p.name)
+          : [];
+        if (products.length === 0) {
           products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
           writeStorage(KEYS.PRODUCTS, products);
         }
@@ -3739,6 +3750,20 @@
         const adminReturnBtn = document.getElementById('adminReturnBtn');
         const adminLogoutBtn = document.getElementById('adminLogoutBtn');
 
+        /* ── Rail State (Declared before bounds/curve setup to prevent TDZ errors) ── */
+        let pieces = [];
+        let target = 0;
+        let cur = 0;
+        let vel = 0;
+        let hoveredIndex = -1;
+        let qvIndex = -1;
+        let selectedSize = '2.4';
+        let isAdding = false;
+        let searchQuery = '';
+        let dragActive = false;
+        let dragMoved = false;
+        let suppressNextClick = false;
+
         /* ── Fluid Viewport Scaling & Rail Parameters ── */
         let u = 1;
         let railTop = 255;
@@ -3746,27 +3771,28 @@
         let gap = 132;
         let gs = 0.54;
         let start = 110;
-        let pageW = window.innerWidth;
+        let pageW = window.innerWidth || 1440;
         let lastDrawnPageW = -1;
         let loopSpan = 2640;
         let wrapAnchor = -600;
-        const isTouchDevice = window.matchMedia('(hover: none)').matches;
+        const isTouchDevice = window.matchMedia && window.matchMedia('(hover: none)').matches;
 
         if (isTouchDevice) {
           ftHintText.textContent = 'Tap a bangle set · tap again to inspect';
         }
 
         function updateCachedBounds() {
-          const itemCount = pieces && pieces.length > 0 ? pieces.length : 20;
+          const itemCount = pieces.length > 0 ? pieces.length : 20;
           const gapPx = gap * u;
-          loopSpan = Math.max(gapPx, itemCount * gapPx);
+          loopSpan = Math.max(gapPx || 132, itemCount * gapPx);
           wrapAnchor = loopSpan > pageW ? -(loopSpan - pageW) * 0.5 : -gapPx * 1.5;
         }
 
         function readVars() {
-          const w = window.innerWidth;
-          const h = window.innerHeight;
+          const w = window.innerWidth || 1440;
+          const h = window.innerHeight || 900;
           u = w > 820 ? Math.min(w / 1440, h / 900) : Math.min(w / 390, h / 844);
+          if (!Number.isFinite(u) || u <= 0) u = 1;
           root.style.setProperty('--u', `${u}px`);
 
           const cs = getComputedStyle(root);
@@ -3785,7 +3811,7 @@
         }
 
         function drawRailCurve(nextW) {
-          pageW = typeof nextW === 'number' && nextW > 0 ? nextW : (pageEl.clientWidth || window.innerWidth);
+          pageW = typeof nextW === 'number' && nextW > 0 ? nextW : (pageEl.clientWidth || window.innerWidth || 1440);
           updateCachedBounds();
           const y0 = railY(0);
           const yMid = railY(pageW * 0.5);
@@ -3817,18 +3843,6 @@
         }
 
         /* ── Rail Pieces Engine (Live-Syncable with Admin Catalog) ── */
-        let pieces = [];
-        let target = 0;
-        let cur = 0;
-        let vel = 0;
-        let hoveredIndex = -1;
-        let qvIndex = -1;
-        let selectedSize = '2.4';
-        let isAdding = false;
-        let searchQuery = '';
-        let dragActive = false;
-        let dragMoved = false;
-        let suppressNextClick = false;
 
         function setHovered(idx) {
           if (hoveredIndex === idx) return;
@@ -3857,104 +3871,122 @@
           return Array.from({ length: 20 }, (_, i) => products[i % products.length]);
         }
 
+        function renderProductSafe(product, mode, uid) {
+          try {
+            return renderProductMarkup(product, mode, uid);
+          } catch (err) {
+            console.warn('Bangle render fallback:', err);
+            const col = escapeHtml(product?.primaryColor || '#9B111E');
+            return `<svg viewBox="0 0 240 452" width="240" height="452" aria-hidden="true"><path d="M120 4C120 -1 128 -1 128 5C128 11 120 14 120 22" fill="none" stroke="#C6A76A" stroke-width="3.2" stroke-linecap="round"/><rect x="70" y="138" width="100" height="270" rx="50" fill="${col}" opacity="0.92"/></svg>`;
+          }
+        }
+
         function rebuildRailPieces(withDrop = false) {
-          setHovered(-1);
-          railPiecesEl.innerHTML = '';
-          pieces = [];
+          try {
+            setHovered(-1);
+            railPiecesEl.innerHTML = '';
+            pieces = [];
 
-          const railProducts = getRailOrderProducts();
-          const frag = document.createDocumentFragment();
+            const railProducts = getRailOrderProducts();
+            const frag = document.createDocumentFragment();
 
-          railProducts.forEach((product, i) => {
-            const g = document.createElement('div');
-            g.className = 'g';
+            railProducts.forEach((product, i) => {
+              try {
+                const g = document.createElement('div');
+                g.className = 'g';
 
-            const drop = document.createElement('div');
-            drop.className = 'drop';
+                const drop = document.createElement('div');
+                drop.className = 'drop';
 
-            const sway = document.createElement('div');
-            sway.className = 'sway';
+                const sway = document.createElement('div');
+                sway.className = 'sway';
 
-            const lift = document.createElement('div');
-            lift.className = 'lift';
+                const lift = document.createElement('div');
+                lift.className = 'lift';
 
-            const sideFace = document.createElement('div');
-            sideFace.className = 'face side';
-            sideFace.innerHTML = renderProductMarkup(product, 'side', `r${i}`);
+                const sideFace = document.createElement('div');
+                sideFace.className = 'face side';
+                sideFace.innerHTML = renderProductSafe(product, 'side', `r${i}`);
 
-            const frontFace = document.createElement('div');
-            frontFace.className = 'face front';
-            frontFace.innerHTML = renderProductMarkup(product, 'front', `rf${i}`);
+                const frontFace = document.createElement('div');
+                frontFace.className = 'face front';
+                frontFace.innerHTML = renderProductSafe(product, 'front', `rf${i}`);
 
-            const tag = document.createElement('div');
-            tag.className = 'tag';
-            tag.style.setProperty('--tag-rot', `${TAG_ROTATIONS[i % TAG_ROTATIONS.length]}deg`);
-            tag.textContent = fmtPriceShort(product.price);
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.style.setProperty('--tag-rot', `${TAG_ROTATIONS[i % TAG_ROTATIONS.length]}deg`);
+                tag.textContent = fmtPriceShort(product.price);
 
-            lift.appendChild(sideFace);
-            lift.appendChild(frontFace);
-            lift.appendChild(tag);
-            sway.appendChild(lift);
-            drop.appendChild(sway);
+                lift.appendChild(sideFace);
+                lift.appendChild(frontFace);
+                lift.appendChild(tag);
+                sway.appendChild(lift);
+                drop.appendChild(sway);
 
-            const shadow = document.createElement('div');
-            shadow.className = 'floor-shadow';
+                const shadow = document.createElement('div');
+                shadow.className = 'floor-shadow';
 
-            const hit = document.createElement('button');
-            hit.type = 'button';
-            hit.className = 'hit';
-            hit.setAttribute('aria-label', `${product.name}, ${fmtPriceShort(product.price)}`);
+                const hit = document.createElement('button');
+                hit.type = 'button';
+                hit.className = 'hit';
+                hit.setAttribute('aria-label', `${product.name}, ${fmtPriceShort(product.price)}`);
 
-            g.appendChild(drop);
-            g.appendChild(shadow);
-            g.appendChild(hit);
-            frag.appendChild(g);
+                g.appendChild(drop);
+                g.appendChild(shadow);
+                g.appendChild(hit);
+                frag.appendChild(g);
 
-            const piece = {
-              i,
-              product,
-              el: g,
-              drop,
-              sway,
-              lift,
-              hit,
-              a: 0,
-              av: withDrop ? (i % 2 === 0 ? 1.2 : -1.2) : 0,
-              offset: 0,
-              lastX: NaN,
-              lastY: NaN,
-              lastA: NaN
-            };
+                const piece = {
+                  i,
+                  product,
+                  el: g,
+                  drop,
+                  sway,
+                  lift,
+                  hit,
+                  a: 0,
+                  av: withDrop ? (i % 2 === 0 ? 1.2 : -1.2) : 0,
+                  offset: 0,
+                  lastX: NaN,
+                  lastY: NaN,
+                  lastA: NaN
+                };
 
-            hit.addEventListener('pointerenter', (e) => {
-              if (e.pointerType === 'touch' || isTouchDevice) return;
-              if (dragActive || qvIndex !== -1) return;
-              setHovered(piece.i);
-            });
+                hit.addEventListener('pointerenter', (e) => {
+                  if (e.pointerType === 'touch' || isTouchDevice) return;
+                  if (dragActive || qvIndex !== -1) return;
+                  setHovered(piece.i);
+                });
 
-            hit.addEventListener('pointerleave', (e) => {
-              if (e.pointerType === 'touch' || isTouchDevice) return;
-              if (hoveredIndex === piece.i) setHovered(-1);
-            });
+                hit.addEventListener('pointerleave', (e) => {
+                  if (e.pointerType === 'touch' || isTouchDevice) return;
+                  if (hoveredIndex === piece.i) setHovered(-1);
+                });
 
-            hit.addEventListener('click', () => {
-              if (suppressNextClick) {
-                suppressNextClick = false;
-                return;
+                hit.addEventListener('click', () => {
+                  if (suppressNextClick) {
+                    suppressNextClick = false;
+                    return;
+                  }
+                  if (isTouchDevice && hoveredIndex !== piece.i) {
+                    setHovered(piece.i);
+                    return;
+                  }
+                  openQuickView(piece.i);
+                });
+
+                pieces.push(piece);
+              } catch (itemErr) {
+                console.warn('Skipped malformed bangle item:', itemErr);
               }
-              if (isTouchDevice && hoveredIndex !== piece.i) {
-                setHovered(piece.i);
-                return;
-              }
-              openQuickView(piece.i);
             });
 
-            pieces.push(piece);
-          });
-
-          railPiecesEl.appendChild(frag);
-          updateCachedBounds();
-          if (searchQuery) applySearch(searchQuery, false);
+            railPiecesEl.appendChild(frag);
+            updateCachedBounds();
+            if (searchQuery) applySearch(searchQuery, false);
+          } catch (railErr) {
+            console.error('Rail render error recovered:', railErr);
+          }
         }
 
         rebuildRailPieces(false);
@@ -4198,83 +4230,87 @@
         const NEIGHBOR_OFFSETS = [0, 50, 24, 9, 0];
 
         function tick(now) {
-          const elapsed = now - lastTime;
-          lastTime = now;
-          const dt = Math.min(elapsed / 16.667, 2.5);
+          try {
+            const elapsed = now - lastTime;
+            lastTime = now;
+            const dt = Math.min(Math.max(0.01, elapsed / 16.667), 2.5);
 
-          const followRate = (dragActive && dragMoved) ? 0.32 : 0.16;
-          const prevCur = cur;
-          const diff = target - cur;
-          if (Math.abs(diff) > 0.02) {
-            cur += diff * (1 - Math.pow(1 - followRate, dt));
-          } else {
-            cur = target;
-          }
-          vel = (cur - prevCur) / Math.max(0.001, dt);
-
-          const targetAngle = Math.max(-7, Math.min(7, -vel * 0.18));
-          const neighborFactor = 1 - Math.pow(1 - 0.16, dt);
-          const damp = Math.pow(0.88, dt);
-          const itemCount = pieces.length;
-          const halfCount = itemCount * 0.5;
-          const gapPx = gap * u;
-          const startPx = start * u;
-          const neighborScale = (gs / 0.48) * u;
-
-          for (let i = 0; i < itemCount; i++) {
-            const p = pieces[i];
-
-            let desiredOffset = 0;
-            if (hoveredIndex !== -1) {
-              let dist = i - hoveredIndex;
-              if (dist > halfCount) dist -= itemCount;
-              else if (dist < -halfCount) dist += itemCount;
-              desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * neighborScale;
-            }
-            if (Math.abs(desiredOffset - p.offset) > 0.02) {
-              p.offset += (desiredOffset - p.offset) * neighborFactor;
+            const followRate = (dragActive && dragMoved) ? 0.32 : 0.16;
+            const prevCur = cur;
+            const diff = target - cur;
+            if (Math.abs(diff) > 0.02) {
+              cur += diff * (1 - Math.pow(1 - followRate, dt));
             } else {
-              p.offset = desiredOffset;
+              cur = target;
+            }
+            vel = (cur - prevCur) / Math.max(0.001, dt);
+
+            const targetAngle = Math.max(-7, Math.min(7, -vel * 0.18));
+            const neighborFactor = 1 - Math.pow(1 - 0.16, dt);
+            const damp = Math.pow(0.88, dt);
+            const itemCount = pieces.length;
+            const halfCount = itemCount * 0.5;
+            const gapPx = gap * u;
+            const startPx = start * u;
+            const neighborScale = (gs / 0.48) * u;
+
+            for (let i = 0; i < itemCount; i++) {
+              const p = pieces[i];
+
+              let desiredOffset = 0;
+              if (hoveredIndex !== -1) {
+                let dist = i - hoveredIndex;
+                if (dist > halfCount) dist -= itemCount;
+                else if (dist < -halfCount) dist += itemCount;
+                desiredOffset = Math.sign(dist) * NEIGHBOR_OFFSETS[Math.min(Math.abs(dist), 4)] * neighborScale;
+              }
+              if (Math.abs(desiredOffset - p.offset) > 0.02) {
+                p.offset += (desiredOffset - p.offset) * neighborFactor;
+              } else {
+                p.offset = desiredOffset;
+              }
+
+              const rawX = startPx + i * gapPx - cur - wrapAnchor;
+              const wrappedRel = ((rawX % loopSpan) + loopSpan) % loopSpan;
+              const hx = wrapAnchor + wrappedRel + p.offset;
+              const hy = railY(hx) - 3 * u;
+              if (Number.isNaN(p.lastX) || Math.abs(hx - p.lastX) > 0.02 || Math.abs(hy - p.lastY) > 0.02) {
+                p.lastX = hx;
+                p.lastY = hy;
+                p.el.style.transform = `translate3d(${hx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
+              }
+
+              p.av += (targetAngle - p.a) * 0.055 * dt;
+              p.av *= damp;
+              p.a += p.av * dt;
+              if (Math.abs(p.a) < 0.003 && Math.abs(p.av) < 0.003 && Math.abs(targetAngle) < 0.003) {
+                p.a = 0;
+                p.av = 0;
+              }
+              if (Number.isNaN(p.lastA) || Math.abs(p.a - p.lastA) > 0.008) {
+                p.lastA = p.a;
+                p.sway.style.transform = `rotate(${p.a.toFixed(2)}deg)`;
+              }
             }
 
-            const rawX = startPx + i * gapPx - cur - wrapAnchor;
-            const wrappedRel = ((rawX % loopSpan) + loopSpan) % loopSpan;
-            const hx = wrapAnchor + wrappedRel + p.offset;
-            const hy = railY(hx) - 3 * u;
-            if (Number.isNaN(p.lastX) || Math.abs(hx - p.lastX) > 0.02 || Math.abs(hy - p.lastY) > 0.02) {
-              p.lastX = hx;
-              p.lastY = hy;
-              p.el.style.transform = `translate3d(${hx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
+            const cyclicProgress = loopSpan > 0 ? (((cur % loopSpan) + loopSpan) % loopSpan) / loopSpan : 0;
+            if (Math.abs(cyclicProgress - lastProgress) > 0.0005) {
+              lastProgress = cyclicProgress;
+              ftThumb.style.transform = `translate3d(${(cyclicProgress * 72.4138).toFixed(3)}%, 0, 0)`;
             }
 
-            p.av += (targetAngle - p.a) * 0.055 * dt;
-            p.av *= damp;
-            p.a += p.av * dt;
-            if (Math.abs(p.a) < 0.003 && Math.abs(p.av) < 0.003 && Math.abs(targetAngle) < 0.003) {
-              p.a = 0;
-              p.av = 0;
+            if (qvIndex !== -1) {
+              if (qvSpinning) {
+                qvAngle = clampAngle(qvAngle + 0.65 * dt);
+                qvTargetAngle = qvAngle;
+                applyQv360Transform();
+              } else if (Math.abs(qvTargetAngle - qvAngle) > 0.15) {
+                qvAngle += (qvTargetAngle - qvAngle) * (1 - Math.pow(1 - 0.16, dt));
+                applyQv360Transform();
+              }
             }
-            if (Number.isNaN(p.lastA) || Math.abs(p.a - p.lastA) > 0.008) {
-              p.lastA = p.a;
-              p.sway.style.transform = `rotate(${p.a.toFixed(2)}deg)`;
-            }
-          }
-
-          const cyclicProgress = loopSpan > 0 ? (((cur % loopSpan) + loopSpan) % loopSpan) / loopSpan : 0;
-          if (Math.abs(cyclicProgress - lastProgress) > 0.0005) {
-            lastProgress = cyclicProgress;
-            ftThumb.style.transform = `translate3d(${(cyclicProgress * 72.4138).toFixed(3)}%, 0, 0)`;
-          }
-
-          if (qvIndex !== -1) {
-            if (qvSpinning) {
-              qvAngle = clampAngle(qvAngle + 0.65 * dt);
-              qvTargetAngle = qvAngle;
-              applyQv360Transform();
-            } else if (Math.abs(qvTargetAngle - qvAngle) > 0.15) {
-              qvAngle += (qvTargetAngle - qvAngle) * (1 - Math.pow(1 - 0.16, dt));
-              applyQv360Transform();
-            }
+          } catch (frameErr) {
+            console.warn('Animation frame recovered:', frameErr);
           }
 
           requestAnimationFrame(tick);
@@ -4287,80 +4323,93 @@
           drawRailCurve();
         });
 
-        /* ── Load Intro Sequence (Wave & Blur-to-Crisp) ── */
+        /* ── Load Intro Sequence (Wave & Blur-to-Crisp with Safe Fallback) ── */
         let introStarted = false;
+        function safeAnimate(el, keyframes, opts) {
+          try {
+            if (el && typeof el.animate === 'function') {
+              el.animate(keyframes, opts);
+            }
+          } catch {}
+        }
+
         function startIntro() {
           if (introStarted) return;
           introStarted = true;
+          clearTimeout(revealTimeout);
           root.classList.remove('is-loading');
 
-          const eyebrowEl = document.getElementById('eyebrow');
-          if (eyebrowEl) {
-            eyebrowEl.animate(
+          try {
+            const eyebrowEl = document.getElementById('eyebrow');
+            safeAnimate(
+              eyebrowEl,
               [
                 { opacity: 0, transform: `translateY(${5 * u}px)`, letterSpacing: '0.26em' },
                 { opacity: 1, transform: 'translateY(0)', letterSpacing: '0.18em' }
               ],
               { duration: 640, delay: 40, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }
             );
-          }
 
-          const hWords = document.querySelectorAll('.h-word');
-          hWords.forEach((wEl, j) => {
-            wEl.animate(
-              [
-                { filter: 'blur(12px)', opacity: 0, transform: `translateY(${10 * u}px)` },
-                { filter: 'blur(0px)', opacity: 1, transform: 'translateY(0)' }
-              ],
-              {
-                duration: 780,
-                delay: 90 + j * 85,
-                easing: 'cubic-bezier(.22,1,.36,1)',
-                fill: 'backwards'
-              }
-            );
-          });
+            const hWords = document.querySelectorAll('.h-word');
+            hWords.forEach((wEl, j) => {
+              safeAnimate(
+                wEl,
+                [
+                  { filter: 'blur(12px)', opacity: 0, transform: `translateY(${10 * u}px)` },
+                  { filter: 'blur(0px)', opacity: 1, transform: 'translateY(0)' }
+                ],
+                {
+                  duration: 780,
+                  delay: 90 + j * 85,
+                  easing: 'cubic-bezier(.22,1,.36,1)',
+                  fill: 'backwards'
+                }
+              );
+            });
 
-          pieces.forEach((p, i) => {
-            p.drop.animate(
-              [
-                { transform: `translateY(${-42 * u}px)`, opacity: 0, filter: 'blur(6px)' },
-                { transform: 'translateY(0)', opacity: 1, filter: 'blur(0px)' }
-              ],
-              {
-                duration: 620,
-                delay: i * 65,
-                easing: 'cubic-bezier(.2,.9,.3,1)',
-                fill: 'backwards'
-              }
-            );
-            setTimeout(() => {
-              p.av += i % 2 === 0 ? 1.6 : -1.6;
-            }, i * 65 + 420);
-          });
+            pieces.forEach((p, i) => {
+              safeAnimate(
+                p.drop,
+                [
+                  { transform: `translateY(${-42 * u}px)`, opacity: 0, filter: 'blur(6px)' },
+                  { transform: 'translateY(0)', opacity: 1, filter: 'blur(0px)' }
+                ],
+                {
+                  duration: 620,
+                  delay: i * 65,
+                  easing: 'cubic-bezier(.2,.9,.3,1)',
+                  fill: 'backwards'
+                }
+              );
+              setTimeout(() => {
+                p.av += i % 2 === 0 ? 1.6 : -1.6;
+              }, i * 65 + 420);
+            });
 
-          [
-            ['.craft-pillars', 520],
-            ['.editorial-marquee', 620],
-            ['.ft-left', 640],
-            ['.ft-prog', 700],
-            ['.ft-right', 760]
-          ].forEach(([sel, delay]) => {
-            const el = document.querySelector(sel);
-            if (el) {
-              el.animate(
+            [
+              ['.craft-pillars', 520],
+              ['.editorial-marquee', 620],
+              ['.ft-left', 640],
+              ['.ft-prog', 700],
+              ['.ft-right', 760]
+            ].forEach(([sel, delay]) => {
+              const el = document.querySelector(sel);
+              safeAnimate(
+                el,
                 [
                   { opacity: 0, transform: `translateY(${6 * u}px)` },
                   { opacity: 1, transform: 'translateY(0)' }
                 ],
                 { duration: 480, delay, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }
               );
-            }
-          });
+            });
+          } catch (introErr) {
+            console.warn('Intro animation skipped:', introErr);
+          }
         }
 
         const fontReady = document.fonts ? document.fonts.ready : Promise.resolve();
-        Promise.race([fontReady, new Promise(r => setTimeout(r, 1500))]).then(startIntro);
+        Promise.race([fontReady, new Promise(r => setTimeout(r, 900))]).then(startIntro, startIntro);
 
         /* ── Quick-View Open / Close & Interactive Gestures ── */
         function setSelectedSize(sz) {
