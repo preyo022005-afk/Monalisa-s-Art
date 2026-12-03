@@ -1354,6 +1354,9 @@
         width: calc(430 * var(--u));
         top: 50%;
         transform: translateY(-48%);
+        max-height: calc(100% - 40px);
+        overflow-y: auto;
+        scrollbar-width: thin;
         z-index: 35;
       }
 
@@ -1551,6 +1554,127 @@
 
       .qv-meta-btn:hover {
         opacity: 0.72;
+      }
+
+      /* Pure Static "More Photos" Gallery Strip inside Quick-View */
+      .qv-more-gallery {
+        margin-top: calc(16 * var(--u));
+        padding-top: calc(14 * var(--u));
+        border-top: 1px solid rgba(176, 123, 43, 0.24);
+      }
+
+      .qv-more-gallery[hidden] {
+        display: none;
+      }
+
+      .qv-more-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: calc(9 * var(--u));
+        font-size: calc(11 * var(--u));
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #6B4D36;
+        text-transform: uppercase;
+      }
+
+      .qv-more-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: calc(8 * var(--u));
+      }
+
+      .qv-more-thumb {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: calc(8 * var(--u));
+        border: 1px solid rgba(176, 123, 43, 0.34);
+        background: #FFFFFF;
+        overflow: hidden;
+        padding: 0;
+        cursor: zoom-in;
+        transition: border-color 0.16s ease;
+      }
+
+      .qv-more-thumb:hover {
+        border-color: var(--accent-silk);
+      }
+
+      .qv-more-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Static Full-Image Lightbox (pure static <img>, no 3D or hooks) */
+      .qv-lightbox-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(24, 19, 16, 0.72);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+        z-index: 88;
+      }
+
+      .qv-lightbox-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .qv-lightbox-card {
+        width: min(560px, 94vw);
+        background: #FAF8F5;
+        border: 1px solid var(--hairline);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .qv-lightbox-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .qv-lightbox-frame {
+        width: 100%;
+        height: min(64vh, 460px);
+        background: #FFFFFF;
+        border: 1px solid var(--hairline);
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .qv-lightbox-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .qv-lightbox-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
       }
 
       /* Flying clone to bag */
@@ -2000,6 +2124,52 @@
         border: 1px solid #B7DEC9;
         border-radius: 8px;
         padding: 9px 12px;
+      }
+
+      .custom-ref-pill {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(176, 123, 43, 0.34);
+        background: #F5F2EC;
+        margin-bottom: 10px;
+      }
+
+      .custom-ref-kicker {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8E5F24;
+      }
+
+      .custom-ref-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .studio-wa-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 46px;
+        border-radius: 999px;
+        background: #165947;
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0 18px;
+        text-decoration: none;
+        transition: background-color 0.18s ease;
+      }
+
+      .studio-wa-btn:hover {
+        background: #124839;
       }
 
       .logout-confirm-card {
@@ -2634,6 +2804,86 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
+      }
+
+      .admin-more-box {
+        border: 1px dashed rgba(176, 123, 43, 0.42);
+        border-radius: 10px;
+        background: #FAF7F2;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .admin-more-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .admin-more-count {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #EFEBE4;
+        border: 1px solid var(--hairline);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .admin-more-count.is-full {
+        background: #FDF2F0;
+        border-color: rgba(140, 36, 32, 0.35);
+        color: #8C2420;
+      }
+
+      .admin-more-warn {
+        font-size: 11.5px;
+        color: #8C2420;
+        font-weight: 500;
+      }
+
+      .admin-more-warn[hidden] {
+        display: none;
+      }
+
+      .admin-more-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .admin-more-thumb {
+        border: 1px solid var(--hairline);
+        border-radius: 8px;
+        background: #FFFFFF;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .admin-more-thumb img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        display: block;
+      }
+
+      .admin-more-remove {
+        width: 100%;
+        min-height: 28px;
+        border-top: 1px solid var(--hairline);
+        background: #FDFBF7;
+        color: #8C2420;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .admin-more-remove:hover {
+        background: #FDF2F0;
       }
 
       .inventory-list {
@@ -3434,6 +3684,8 @@
           width: calc(350 * var(--u));
           top: calc(486 * var(--u) + var(--safe-top));
           transform: none;
+          max-height: none;
+          overflow-y: visible;
           padding-bottom: calc(20 * var(--u) + var(--safe-bottom));
         }
 
@@ -3752,8 +4004,32 @@
             <span>Monalisa’s Art · Handmade</span>
             <button type="button" class="qv-meta-btn" data-modal="custom">Customize Your Order</button>
           </div>
+
+          <div class="qv-more-gallery qv-stagger qv-s8" id="qvMoreGallery" hidden></div>
         </div>
       </section>
+    </div>
+
+    <!-- Pure Static Image Lightbox for Product More Photos -->
+    <div class="qv-lightbox-backdrop" id="qvStaticLightbox" aria-hidden="true">
+      <div class="qv-lightbox-card" role="dialog" aria-modal="true" aria-label="Product photo preview">
+        <div class="qv-lightbox-top">
+          <span id="qvLightboxCaption">Photo 1 of 1</span>
+          <button type="button" class="studio-modal-x" id="qvLightboxClose" aria-label="Close photo preview">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="2" y1="2" x2="12" y2="12"></line>
+              <line x1="12" y1="2" x2="2" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="qv-lightbox-frame">
+          <img id="qvLightboxImg" src="" alt="Product static photo" />
+        </div>
+        <div class="qv-lightbox-nav" id="qvLightboxNav">
+          <button type="button" class="inv-btn" id="qvLightboxPrev">&larr; Previous</button>
+          <button type="button" class="inv-btn" id="qvLightboxNext">Next &rarr;</button>
+        </div>
+      </div>
     </div>
 
     <!-- Studio Modal (Atelier, Size Guide, Custom Gifts, Auth, My Orders, Checkout) -->
@@ -3890,6 +4166,22 @@
 
         const ADMIN_EMAIL = 'mahbublal78@gmail.com';
         const ADMIN_PASS = 'Pandaismyhero';
+        const WHATSAPP_NUMBER = '8801794446640';
+
+        function buildWhatsAppCustomizeUrl({ product = null, bangleSize = '', customerName = '', customNote = '', customerPhone = '' } = {}) {
+          const refLabel = product
+            ? `${product.name} (${product.id}, ${fmtPriceFull(product.price)}${bangleSize ? `, Size ${bangleSize}` : ''})`
+            : 'General Custom Request';
+          const lines = [
+            "Hello Monalisa's Art! I would like to order a customized bangle set.",
+            `Reference item: ${refLabel}.`
+          ];
+          if (customerName) lines.push(`Name: ${customerName}`);
+          if (customNote) lines.push(`Preferred colors / size / details: ${customNote}`);
+          if (customerPhone) lines.push(`Phone: ${customerPhone}`);
+          lines.push('Please share customization options, sizing, pricing, and delivery details.');
+          return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+        }
 
         const MOTIF_LABELS = {
           cowrie: 'Cowrie & Mirror · Silk Thread',
@@ -4146,6 +4438,54 @@
                   ctx2d.imageSmoothingEnabled = true;
                   ctx2d.imageSmoothingQuality = 'high';
                   ctx2d.drawImage(img, sx, sy, side, side, 0, 0, maxDim, maxDim);
+                  resolve(canvas.toDataURL('image/jpeg', 0.82));
+                } catch {
+                  resolve(rawDataUrl);
+                }
+              };
+              img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        function compressGalleryImage(file) {
+          return new Promise((resolve, reject) => {
+            if (!file || !String(file.type || '').startsWith('image/')) {
+              reject(new Error('Please choose a valid image file.'));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Could not read selected image.'));
+            reader.onload = () => {
+              const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
+              if (!rawDataUrl) {
+                reject(new Error('Empty image file.'));
+                return;
+              }
+              const img = new Image();
+              img.onerror = () => reject(new Error('Unsupported image format.'));
+              img.onload = () => {
+                try {
+                  const nw = img.naturalWidth || 720;
+                  const nh = img.naturalHeight || 720;
+                  const maxEdge = 720;
+                  const scale = Math.min(1, maxEdge / Math.max(nw, nh));
+                  const tw = Math.max(1, Math.round(nw * scale));
+                  const th = Math.max(1, Math.round(nh * scale));
+                  const canvas = document.createElement('canvas');
+                  canvas.width = tw;
+                  canvas.height = th;
+                  const ctx2d = canvas.getContext('2d');
+                  if (!ctx2d) {
+                    resolve(rawDataUrl);
+                    return;
+                  }
+                  ctx2d.fillStyle = '#FAF8F5';
+                  ctx2d.fillRect(0, 0, tw, th);
+                  ctx2d.imageSmoothingEnabled = true;
+                  ctx2d.imageSmoothingQuality = 'high';
+                  ctx2d.drawImage(img, 0, 0, tw, th);
                   resolve(canvas.toDataURL('image/jpeg', 0.82));
                 } catch {
                   resolve(rawDataUrl);
@@ -4827,6 +5167,14 @@
         const qvTabBack = document.getElementById('qvTabBack');
         const qvSizes = document.getElementById('qvSizes');
         const qvAddBtn = document.getElementById('qvAddBtn');
+        const qvMoreGallery = document.getElementById('qvMoreGallery');
+        const qvStaticLightbox = document.getElementById('qvStaticLightbox');
+        const qvLightboxImg = document.getElementById('qvLightboxImg');
+        const qvLightboxCaption = document.getElementById('qvLightboxCaption');
+        const qvLightboxClose = document.getElementById('qvLightboxClose');
+        const qvLightboxPrev = document.getElementById('qvLightboxPrev');
+        const qvLightboxNext = document.getElementById('qvLightboxNext');
+        const qvLightboxNav = document.getElementById('qvLightboxNav');
 
         const bagBtn = document.getElementById('bagBtn');
         const bagBadge = document.getElementById('bagBadge');
@@ -5223,7 +5571,9 @@
 
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
-            if (studioModalBackdrop.classList.contains('is-open')) {
+            if (qvStaticLightbox && qvStaticLightbox.classList.contains('is-open')) {
+              closeStaticLightbox();
+            } else if (studioModalBackdrop.classList.contains('is-open')) {
               closeStudioModal();
             } else if (body.classList.contains('admin-open')) {
               closeAdminStudio();
@@ -5570,6 +5920,64 @@
           });
         }
 
+        let lightboxImages = [];
+        let lightboxIdx = 0;
+
+        function renderStaticLightbox() {
+          if (!qvStaticLightbox || lightboxImages.length === 0) return;
+          const safeIdx = ((lightboxIdx % lightboxImages.length) + lightboxImages.length) % lightboxImages.length;
+          lightboxIdx = safeIdx;
+          if (qvLightboxImg) qvLightboxImg.src = lightboxImages[safeIdx];
+          if (qvLightboxCaption) qvLightboxCaption.textContent = `Photo ${safeIdx + 1} of ${lightboxImages.length}`;
+          if (qvLightboxNav) qvLightboxNav.style.display = lightboxImages.length > 1 ? 'flex' : 'none';
+        }
+
+        function openStaticLightbox(imgs, startIdx = 0) {
+          if (!qvStaticLightbox || !Array.isArray(imgs) || imgs.length === 0) return;
+          lightboxImages = imgs;
+          lightboxIdx = startIdx;
+          renderStaticLightbox();
+          qvStaticLightbox.classList.add('is-open');
+          qvStaticLightbox.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeStaticLightbox() {
+          if (!qvStaticLightbox) return;
+          qvStaticLightbox.classList.remove('is-open');
+          qvStaticLightbox.setAttribute('aria-hidden', 'true');
+        }
+
+        if (qvLightboxClose) qvLightboxClose.addEventListener('click', closeStaticLightbox);
+        if (qvStaticLightbox) {
+          qvStaticLightbox.addEventListener('click', (e) => {
+            if (e.target === qvStaticLightbox) closeStaticLightbox();
+          });
+        }
+        if (qvLightboxPrev) {
+          qvLightboxPrev.addEventListener('click', () => {
+            lightboxIdx -= 1;
+            renderStaticLightbox();
+          });
+        }
+        if (qvLightboxNext) {
+          qvLightboxNext.addEventListener('click', () => {
+            lightboxIdx += 1;
+            renderStaticLightbox();
+          });
+        }
+        if (qvMoreGallery) {
+          qvMoreGallery.addEventListener('click', (e) => {
+            const thumbBtn = e.target.closest('[data-more-idx]');
+            if (!thumbBtn || qvIndex === -1 || !pieces[qvIndex]) return;
+            const moreImgs = Array.isArray(pieces[qvIndex].product.moreImages)
+              ? pieces[qvIndex].product.moreImages.map(sanitizeUrl).filter(Boolean).slice(0, 3)
+              : [];
+            if (moreImgs.length > 0) {
+              openStaticLightbox(moreImgs, Number(thumbBtn.dataset.moreIdx) || 0);
+            }
+          });
+        }
+
         function openQuickView(idx) {
           if (qvIndex !== -1 || !pieces[idx]) return;
           const p = pieces[idx];
@@ -5583,6 +5991,31 @@
           qvFrontFace.innerHTML = renderProductMarkup(p.product, 'front', `qvf_${idx}`);
           qvSideFace.innerHTML = renderProductMarkup(p.product, 'side', `qvs_${idx}`);
           qvBackFace.innerHTML = renderProductMarkup(p.product, 'back', `qvb_${idx}`);
+
+          if (qvMoreGallery) {
+            const moreImgs = Array.isArray(p.product.moreImages)
+              ? p.product.moreImages.map(sanitizeUrl).filter(Boolean).slice(0, 3)
+              : [];
+            if (moreImgs.length > 0) {
+              qvMoreGallery.innerHTML = `
+                <div class="qv-more-head">
+                  <span>More Photos</span>
+                  <span>${moreImgs.length} Static ${moreImgs.length === 1 ? 'View' : 'Views'}</span>
+                </div>
+                <div class="qv-more-grid">
+                  ${moreImgs.map((src, mIdx) => `
+                    <button type="button" class="qv-more-thumb" data-more-idx="${mIdx}" aria-label="View ${escapeHtml(p.product.name)} photo ${mIdx + 1}">
+                      <img src="${escapeHtml(src)}" alt="${escapeHtml(p.product.name)} photo ${mIdx + 1}" />
+                    </button>
+                  `).join('')}
+                </div>
+              `;
+              qvMoreGallery.hidden = false;
+            } else {
+              qvMoreGallery.innerHTML = '';
+              qvMoreGallery.hidden = true;
+            }
+          }
 
           qvZoom = 1;
           qvPanX = 0;
@@ -5616,6 +6049,7 @@
         }
 
         function closeQuickView(skipFlyBack = false) {
+          closeStaticLightbox();
           if (qvIndex === -1) return;
           const p = pieces[qvIndex];
           qvSpinning = false;
@@ -6157,7 +6591,7 @@
           });
         });
 
-        document.querySelectorAll('.stage [data-modal], .qv [data-modal]').forEach(el => {
+        document.querySelectorAll('.nav-links [data-modal], .stage [data-modal], .qv [data-modal]').forEach(el => {
           el.addEventListener('click', (e) => {
             e.preventDefault();
             openStudioModal(el.dataset.modal);
@@ -6174,6 +6608,8 @@
             openStudioModal('auth');
           }
         });
+
+        let activeCustomRef = { product: null, size: '' };
 
         /* ── Studio Modals (Atelier, Size Guide, Custom Gifts, Auth, My Orders, Checkout) ── */
         function openStudioModal(type, opts = {}) {
@@ -6202,17 +6638,54 @@
               </table>
             `;
           } else if (type === 'custom') {
-            studioModalKicker.textContent = 'Naogaon Sadar';
-            studioModalTitle.textContent = 'Customized Gifts & Bangles';
+            const refProduct = opts.product || ((qvIndex !== -1 && pieces[qvIndex]) ? pieces[qvIndex].product : null);
+            const refSize = opts.size || (refProduct ? selectedSize : '');
+            activeCustomRef = { product: refProduct, size: refSize };
+            const initialWaUrl = buildWhatsAppCustomizeUrl({
+              product: refProduct,
+              bangleSize: refSize,
+              customerName: session?.name || '',
+              customerPhone: session?.phone || ''
+            });
+
+            studioModalKicker.textContent = 'Monalisa’s Art · Creative Hands · Hat Naogaon';
+            studioModalTitle.textContent = 'Customize Your Order';
             studioModalBody.innerHTML = `
-              <p>Looking for customized bangles, gift boxes, or handmade cards for your special moments? Tell us your favorite silk shades and bangle size below.</p>
+              <div class="custom-ref-pill">
+                <span class="custom-ref-kicker">${refProduct ? 'Reference Bangle Set' : 'Custom Inquiry'}</span>
+                <span class="custom-ref-title">${refProduct ? `${escapeHtml(refProduct.name)} &middot; ${escapeHtml(refProduct.id)} &middot; ${fmtPriceFull(refProduct.price)}${refSize ? ` (Size ${escapeHtml(refSize)})` : ''}` : 'General Custom Bangles, Gifts &amp; Handmade Cards'}</span>
+              </div>
+              <p style="margin-top:0">Chat directly with our atelier on WhatsApp (<strong>01794446640</strong>). Add optional size, silk shades, or gift notes below before opening WhatsApp:</p>
               <form class="studio-form" id="customOrderForm">
-                <input class="studio-field" type="text" required placeholder="Your Name" value="${escapeHtml(session?.name || '')}" />
-                <input class="studio-field" type="text" required placeholder="Colors, Gift Type & Bangle Size (e.g., Crimson & Gold, Size 2.4)" />
-                <input class="studio-field" type="tel" required placeholder="Phone or WhatsApp Number" value="${escapeHtml(session?.phone || '')}" />
-                <button type="submit" class="studio-submit">Send Custom Request</button>
+                <label class="studio-field-label" for="customName">Your Name (Optional)</label>
+                <input class="studio-field" id="customName" type="text" placeholder="e.g., Mehezabin Hasan" value="${escapeHtml(session?.name || '')}" />
+
+                <label class="studio-field-label" for="customDetails">Preferred Colors, Size &amp; Custom Notes (Optional)</label>
+                <input class="studio-field" id="customDetails" type="text" placeholder="e.g., Crimson &amp; Gold, Size 2.4, bridal gift box" />
+
+                <label class="studio-field-label" for="customPhone">Phone / WhatsApp Number (Optional)</label>
+                <input class="studio-field" id="customPhone" type="tel" placeholder="01XXXXXXXXX" value="${escapeHtml(session?.phone || '')}" />
+
+                <button type="submit" class="studio-wa-btn" id="customWaSubmitBtn">Continue to WhatsApp (01794446640)</button>
+                <a class="studio-secondary-btn" id="customDirectWaLink" href="${escapeHtml(initialWaUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Open WhatsApp Directly &rarr;</a>
               </form>
             `;
+
+            const cNameEl = document.getElementById('customName');
+            const cDetEl = document.getElementById('customDetails');
+            const cPhoneEl = document.getElementById('customPhone');
+            const directLinkEl = document.getElementById('customDirectWaLink');
+            const syncCustomWaHref = () => {
+              if (!directLinkEl) return;
+              directLinkEl.href = buildWhatsAppCustomizeUrl({
+                product: activeCustomRef.product,
+                bangleSize: activeCustomRef.size,
+                customerName: cNameEl?.value.trim() || '',
+                customNote: cDetEl?.value.trim() || '',
+                customerPhone: cPhoneEl?.value.trim() || ''
+              });
+            };
+            [cNameEl, cDetEl, cPhoneEl].forEach(inp => inp && inp.addEventListener('input', syncCustomWaHref));
           } else if (type === 'auth') {
             const activeTab = opts.tab || 'signin';
             studioModalKicker.textContent = 'Monalisa’s Art · Creative Hands';
@@ -6965,10 +7438,35 @@
           }
 
           if (id === 'customOrderForm') {
+            const cName = document.getElementById('customName')?.value.trim() || '';
+            const cNote = document.getElementById('customDetails')?.value.trim() || '';
+            const cPhone = document.getElementById('customPhone')?.value.trim() || '';
+            const waUrl = buildWhatsAppCustomizeUrl({
+              product: activeCustomRef.product,
+              bangleSize: activeCustomRef.size,
+              customerName: cName,
+              customNote: cNote,
+              customerPhone: cPhone
+            });
+
+            try {
+              const link = document.createElement('a');
+              link.href = waUrl;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.style.display = 'none';
+              document.body.appendChild(link);
+              link.click();
+              if (typeof link.remove === 'function') link.remove();
+            } catch {}
+
             studioModalBody.innerHTML = `
-              <p><strong>Custom Request Received</strong></p>
-              <p>Thank you for reaching out to Monalisa’s Art in Naogaon Sadar. We will prepare shade and craft details for your special moment shortly.</p>
-              <button type="button" class="studio-submit" id="doneMsgBtn" style="width:100%;margin-top:8px">Back to Studio</button>
+              <p style="margin-top:0"><strong>Ready on WhatsApp</strong></p>
+              <p>Your customized bangle request${activeCustomRef.product ? ` for <strong>${escapeHtml(activeCustomRef.product.name)}</strong>` : ''} has been prepared for WhatsApp (<strong>01794446640</strong>). If WhatsApp did not open automatically, tap the button below:</p>
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+                <a class="studio-wa-btn" id="customWaFallbackLink" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">Open WhatsApp Chat</a>
+                <button type="button" class="studio-secondary-btn" id="doneMsgBtn" style="width:100%">Back to Studio</button>
+              </div>
             `;
             document.getElementById('doneMsgBtn').addEventListener('click', closeStudioModal);
           }
@@ -6977,8 +7475,36 @@
         /* ── Super Admin Studio Overlay ── */
         let adminTab = 'catalog';
         let editingProductId = null;
+        let draftMoreImages = [];
         let adminOrderFilter = 'all';
         let adminBannerDismissed = false;
+
+        function renderAdminMoreImagesUI(warnMsg = '') {
+          const countEl = document.getElementById('apMoreCount');
+          const warnEl = document.getElementById('apMoreWarn');
+          const gridEl = document.getElementById('apMoreGrid');
+          if (countEl) {
+            countEl.textContent = `${draftMoreImages.length}/3`;
+            countEl.classList.toggle('is-full', draftMoreImages.length >= 3);
+          }
+          if (warnEl) {
+            if (warnMsg) {
+              warnEl.textContent = warnMsg;
+              warnEl.hidden = false;
+            } else {
+              warnEl.textContent = '';
+              warnEl.hidden = true;
+            }
+          }
+          if (gridEl) {
+            gridEl.innerHTML = draftMoreImages.map((src, i) => `
+              <div class="admin-more-thumb">
+                <img src="${escapeHtml(src)}" alt="Extra photo ${i + 1}" />
+                <button type="button" class="admin-more-remove" data-remove-more-idx="${i}">Remove</button>
+              </div>
+            `).join('');
+          }
+        }
 
         function isOrderNew(order) {
           if (!order || typeof order !== 'object') return false;
@@ -7140,6 +7666,16 @@
                     <label class="studio-field-label" for="apImgFile">Or Upload Photo from Device (Projected onto 3D Bangle Stack)</label>
                     <input class="studio-field" id="apImgFile" type="file" accept="image/*" style="padding:8px" />
 
+                    <div class="admin-more-box" id="apMoreBox">
+                      <div class="admin-more-head">
+                        <label class="studio-field-label" for="apMoreFiles" style="margin-bottom:0">More Images (2–3 Static Photos)</label>
+                        <span class="admin-more-count" id="apMoreCount">0/3</span>
+                      </div>
+                      <input class="studio-field" id="apMoreFiles" type="file" accept="image/*" multiple style="padding:8px;background:#FFFFFF" />
+                      <div class="admin-more-warn" id="apMoreWarn" hidden></div>
+                      <div class="admin-more-grid" id="apMoreGrid"></div>
+                    </div>
+
                     <label class="studio-field-label" for="apDesc">Craft Description</label>
                     <textarea class="studio-field" id="apDesc" rows="2" placeholder="Silk thread details, stones, finish...">${escapeHtml(editing?.description || '')}</textarea>
 
@@ -7189,7 +7725,7 @@
                         <div class="inv-thumb">${renderProductMarkup(p, 'front', `adm_${idx}`)}</div>
                         <div class="inv-info">
                           <div class="inv-name">${escapeHtml(p.name)}</div>
-                          <div class="inv-meta">${fmtPriceShort(p.price)} &middot; ${escapeHtml(p.stackShape || 'classic')}</div>
+                          <div class="inv-meta">${fmtPriceShort(p.price)} &middot; ${escapeHtml(p.stackShape || 'classic')}${Array.isArray(p.moreImages) && p.moreImages.length ? ` &middot; ${p.moreImages.length} photos` : ''}</div>
                           <div class="inv-actions">
                             <button type="button" class="inv-btn edit-prod-btn">Edit</button>
                             <button type="button" class="inv-btn is-danger del-prod-btn">Delete</button>
@@ -7208,6 +7744,7 @@
             const aHex = document.getElementById('apAccentHex');
             const imgFile = document.getElementById('apImgFile');
             const imgUrlInput = document.getElementById('apImgUrl');
+            const moreFilesInput = document.getElementById('apMoreFiles');
 
             pPicker.addEventListener('input', () => { pHex.value = pPicker.value.toUpperCase(); });
             pHex.addEventListener('input', () => { if (/^#[0-9A-Fa-f]{6}$/.test(pHex.value)) pPicker.value = pHex.value; });
@@ -7226,6 +7763,38 @@
               };
               reader.readAsDataURL(file);
             });
+
+            renderAdminMoreImagesUI();
+            if (moreFilesInput) {
+              moreFilesInput.addEventListener('change', async () => {
+                const picked = Array.from(moreFilesInput.files || []);
+                moreFilesInput.value = '';
+                if (picked.length === 0) return;
+                const remaining = 3 - draftMoreImages.length;
+                if (remaining <= 0) {
+                  renderAdminMoreImagesUI('Maximum 3 extra images allowed per product. Remove one to add another.');
+                  showToast('Maximum 3 extra images allowed');
+                  return;
+                }
+                const toProcess = picked.slice(0, remaining);
+                let warnMsg = picked.length > remaining
+                  ? `Only up to 3 extra images allowed — added ${toProcess.length} of ${picked.length} selected.`
+                  : '';
+                for (const file of toProcess) {
+                  try {
+                    const compressed = await compressGalleryImage(file);
+                    const safe = sanitizeUrl(compressed);
+                    if (safe && draftMoreImages.length < 3) {
+                      draftMoreImages.push(safe);
+                    }
+                  } catch (err) {
+                    warnMsg = err?.message || 'Could not process one of the selected images.';
+                  }
+                }
+                renderAdminMoreImagesUI(warnMsg);
+                if (warnMsg) showToast(warnMsg);
+              });
+            }
 
             const logoFileInput = document.getElementById('adminLogoFileInput');
             const logoUrlInput = document.getElementById('adminLogoUrlInput');
@@ -7455,6 +8024,8 @@
           const imageUrl = sanitizeUrl(document.getElementById('apImgUrl').value);
           const description = document.getElementById('apDesc').value.trim();
 
+          const moreImages = draftMoreImages.map(sanitizeUrl).filter(Boolean).slice(0, 3);
+
           if (editingProductId) {
             const idx = products.findIndex(p => p.id === editingProductId);
             if (idx !== -1) {
@@ -7468,10 +8039,12 @@
                 stackShape,
                 sheenDepth,
                 imageUrl,
+                moreImages,
                 description
               };
             }
             editingProductId = null;
+            draftMoreImages = [];
             showToast(`Updated "${name}" on rail`);
           } else {
             const newProd = {
@@ -7484,9 +8057,11 @@
               stackShape,
               sheenDepth,
               description,
-              imageUrl
+              imageUrl,
+              moreImages
             };
             products.unshift(newProd);
+            draftMoreImages = [];
             showToast(`Added "${name}" to live rail`);
           }
 
@@ -7556,8 +8131,19 @@
             return;
           }
 
+          const removeMoreBtn = e.target.closest('[data-remove-more-idx]');
+          if (removeMoreBtn) {
+            const remIdx = Number(removeMoreBtn.dataset.removeMoreIdx);
+            if (!Number.isNaN(remIdx) && remIdx >= 0 && remIdx < draftMoreImages.length) {
+              draftMoreImages.splice(remIdx, 1);
+              renderAdminMoreImagesUI('');
+            }
+            return;
+          }
+
           if (e.target.closest('#cancelEditBtn')) {
             editingProductId = null;
+            draftMoreImages = [];
             renderAdminView();
             return;
           }
@@ -7565,6 +8151,7 @@
           if (e.target.closest('#resetCatalogBtn')) {
             products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
             editingProductId = null;
+            draftMoreImages = [];
             writeStorage(KEYS.PRODUCTS, products);
             rebuildRailPieces(true);
             syncCartWithCatalog();
@@ -7601,6 +8188,10 @@
 
           if (e.target.closest('.edit-prod-btn')) {
             editingProductId = prodId;
+            const prodToEdit = findProduct(prodId);
+            draftMoreImages = Array.isArray(prodToEdit?.moreImages)
+              ? prodToEdit.moreImages.map(sanitizeUrl).filter(Boolean).slice(0, 3)
+              : [];
             renderAdminView();
           } else if (e.target.closest('.del-prod-btn')) {
             if (products.length <= 1) {
@@ -7608,7 +8199,10 @@
               return;
             }
             products = products.filter(p => p.id !== prodId);
-            if (editingProductId === prodId) editingProductId = null;
+            if (editingProductId === prodId) {
+              editingProductId = null;
+              draftMoreImages = [];
+            }
             writeStorage(KEYS.PRODUCTS, products);
             rebuildRailPieces(true);
             syncCartWithCatalog();
