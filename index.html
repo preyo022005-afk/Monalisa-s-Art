@@ -225,6 +225,41 @@
         white-space: nowrap;
       }
 
+      .util-profile-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(5 * var(--u));
+        color: var(--accent-emerald) !important;
+        font-weight: 600 !important;
+      }
+
+      .util-profile-btn:hover {
+        color: var(--accent-silk) !important;
+      }
+
+      .util-avatar {
+        width: calc(16 * var(--u));
+        height: calc(16 * var(--u));
+        border-radius: 50%;
+        overflow: hidden;
+        background: var(--accent-emerald);
+        color: #FFFFFF;
+        font-size: calc(8.5 * var(--u));
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(22, 89, 71, 0.28);
+      }
+
+      .util-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
       /* Nav row */
       .nav-row {
         position: absolute;
@@ -460,6 +495,27 @@
 
       body.is-authenticated .account-signed-ring {
         opacity: 1;
+      }
+
+      .account-avatar-badge {
+        position: absolute;
+        inset: calc(-1 * var(--u));
+        border-radius: 50%;
+        overflow: hidden;
+        display: none;
+        background: #FAF8F5;
+        pointer-events: none;
+      }
+
+      .account-avatar-badge.has-photo {
+        display: block;
+      }
+
+      .account-avatar-badge img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
       }
 
       .tool-bag {
@@ -1937,10 +1993,111 @@
         padding: 0 16px;
       }
 
+      .studio-success {
+        font-size: 12.5px;
+        color: #165947;
+        background: #ECF7F2;
+        border: 1px solid #B7DEC9;
+        border-radius: 8px;
+        padding: 9px 12px;
+      }
+
+      /* ── Customer Profile & Detailed Order History ── */
+      .prof-header-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--hairline);
+        background: #F5F2EC;
+        margin-bottom: 14px;
+      }
+
+      .prof-avatar-box {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 2px solid rgba(176, 123, 43, 0.45);
+        background: linear-gradient(135deg, #8C2420, #5E1613);
+        color: #FFFFFF;
+        font-size: 19px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .prof-avatar-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .prof-header-meta {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .prof-header-name {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .prof-header-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .prof-photo-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+
+      .prof-photo-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid var(--hairline);
+        background: #FFFFFF;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 0.16s ease, background-color 0.16s ease;
+      }
+
+      .prof-photo-btn:hover {
+        border-color: var(--accent-gold);
+        background: #FAF8F5;
+      }
+
+      .prof-photo-btn.is-remove {
+        color: var(--accent-silk);
+        border-color: rgba(140, 36, 32, 0.35);
+      }
+
       .order-card {
         border: 1px solid var(--hairline);
-        border-radius: 10px;
-        background: #FDFBF7;
+        border-radius: 12px;
+        background: #FBF9F6;
         padding: 14px;
         margin-bottom: 12px;
       }
@@ -1948,16 +2105,123 @@
       .order-card-head {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        font-size: 13px;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13.5px;
         font-weight: 600;
         color: var(--ink);
       }
 
-      .order-status-text {
-        font-size: 12px;
+      .order-card-date {
+        font-size: 11.5px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .order-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
         font-weight: 600;
-        color: #6B532E;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+
+      .order-status-badge.is-pending {
+        background: #FDF4E3;
+        color: #8F5B14;
+        border-color: #EAD2A2;
+      }
+
+      .order-status-badge.is-confirmed {
+        background: #EBF7F1;
+        color: #165947;
+        border-color: #B7DEC9;
+      }
+
+      .order-status-badge.is-shipped {
+        background: #EEF3FC;
+        color: #1F4E8C;
+        border-color: #C3D5F3;
+      }
+
+      .order-status-badge.is-delivered {
+        background: #165947;
+        color: #FFFFFF;
+      }
+
+      .order-items-box {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .order-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+
+      .order-item-meta {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .order-detail-block {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: #52483F;
+      }
+
+      .order-mfs-pill {
+        margin-top: 4px;
+        padding: 6px 9px;
+        border-radius: 7px;
+        background: #F5F2EC;
+        border: 1px solid var(--hairline);
+        font-size: 11.5px;
+        color: var(--ink);
+      }
+
+      .order-totals-box {
+        margin-top: 10px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #F5F2EC;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .order-totals-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .order-totals-row.is-grand {
+        margin-top: 3px;
+        padding-top: 5px;
+        border-top: 1px solid var(--hairline);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--ink);
       }
 
       /* ── Checkout Payment & Admin Wallet Verification ── */
@@ -2456,6 +2720,12 @@
           font-size: calc(10 * var(--u));
         }
 
+        .util-avatar {
+          width: calc(12 * var(--u));
+          height: calc(12 * var(--u));
+          font-size: calc(7 * var(--u));
+        }
+
         .util-links > *:not(:first-child)::before {
           margin: 0 calc(6 * var(--u));
         }
@@ -2851,6 +3121,7 @@
                 <circle cx="12" cy="8" r="4"></circle>
                 <path d="M4.5 20.5c1.5-3.8 4.4-5.5 7.5-5.5s6 1.7 7.5 5.5"></path>
               </svg>
+              <span class="account-avatar-badge" id="accountAvatarBadge" aria-hidden="true"></span>
               <span class="account-signed-ring" aria-hidden="true"></span>
             </button>
 
@@ -3140,6 +3411,7 @@
           USERS: 'monalisa_users_v1',
           ORDERS: 'monalisa_orders_v1',
           SESSION: 'monalisa_session_v1',
+          CURRENT_USER: 'monalisa_current_user_v1',
           BRAND_LOGO: 'monalisa_brand_logo_v1',
           WALLETS: 'monalisa_payment_wallets_v1',
           CART: 'monalisa_cart_v1'
@@ -3353,7 +3625,94 @@
         let orders = readStorage(KEYS.ORDERS, []);
         if (!Array.isArray(orders)) orders = [];
 
-        let session = readStorage(KEYS.SESSION, null);
+        let session = readStorage(KEYS.CURRENT_USER, null) || readStorage(KEYS.SESSION, null);
+
+        function persistSession(nextSession) {
+          session = nextSession;
+          if (nextSession) {
+            writeStorage(KEYS.SESSION, nextSession);
+            writeStorage(KEYS.CURRENT_USER, nextSession);
+          } else {
+            try {
+              localStorage.removeItem(KEYS.SESSION);
+              localStorage.removeItem(KEYS.CURRENT_USER);
+            } catch {
+              writeStorage(KEYS.SESSION, null);
+              writeStorage(KEYS.CURRENT_USER, null);
+            }
+          }
+        }
+
+        function getInitials(name) {
+          const parts = String(name || 'M').trim().split(/\s+/).filter(Boolean);
+          if (parts.length === 0) return 'M';
+          if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function normalizePhone(phone) {
+          let digits = String(phone || '').replace(/[^\d]/g, '');
+          if (digits.startsWith('8801')) digits = digits.slice(2);
+          return digits;
+        }
+
+        function getCustomerOrders(userSession) {
+          if (!userSession) return [];
+          const sEmail = String(userSession.email || '').trim().toLowerCase();
+          const sId = String(userSession.id || '').trim();
+          const sPhone = normalizePhone(userSession.phone);
+          return orders.filter(o => {
+            if (sId && o.customerId && String(o.customerId) === sId) return true;
+            if (sEmail && o.customerEmail && String(o.customerEmail).trim().toLowerCase() === sEmail) return true;
+            if (sPhone && o.phone && normalizePhone(o.phone) === sPhone) return true;
+            return false;
+          });
+        }
+
+        function compressProfileImage(file) {
+          return new Promise((resolve, reject) => {
+            if (!file || !String(file.type || '').startsWith('image/')) {
+              reject(new Error('Please choose a valid image file.'));
+              return;
+            }
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Could not read selected image.'));
+            reader.onload = () => {
+              const rawDataUrl = typeof reader.result === 'string' ? reader.result : '';
+              if (!rawDataUrl) {
+                reject(new Error('Empty image file.'));
+                return;
+              }
+              const img = new Image();
+              img.onerror = () => reject(new Error('Unsupported image format.'));
+              img.onload = () => {
+                try {
+                  const maxDim = 220;
+                  const side = Math.min(img.naturalWidth || maxDim, img.naturalHeight || maxDim);
+                  const sx = ((img.naturalWidth || side) - side) * 0.5;
+                  const sy = ((img.naturalHeight || side) - side) * 0.5;
+                  const canvas = document.createElement('canvas');
+                  canvas.width = maxDim;
+                  canvas.height = maxDim;
+                  const ctx2d = canvas.getContext('2d');
+                  if (!ctx2d) {
+                    resolve(rawDataUrl);
+                    return;
+                  }
+                  ctx2d.imageSmoothingEnabled = true;
+                  ctx2d.imageSmoothingQuality = 'high';
+                  ctx2d.drawImage(img, sx, sy, side, side, 0, 0, maxDim, maxDim);
+                  resolve(canvas.toDataURL('image/jpeg', 0.82));
+                } catch {
+                  resolve(rawDataUrl);
+                }
+              };
+              img.src = rawDataUrl;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
         let brandLogoUrl = sanitizeUrl(readStorage(KEYS.BRAND_LOGO, '')) || DEFAULT_BRAND_LOGO;
         let storedWallets = readStorage(KEYS.WALLETS, null);
         let paymentWallets = {
@@ -5239,6 +5598,19 @@
         /* ── Auth & Utility Bar Rendering ── */
         let pendingPostAuthAction = null;
 
+        function syncAccountAvatar() {
+          const badgeEl = document.getElementById('accountAvatarBadge');
+          if (!badgeEl) return;
+          const safePhoto = session && session.role === 'customer' ? sanitizeUrl(session.photoUrl) : '';
+          if (safePhoto) {
+            badgeEl.innerHTML = `<img src="${escapeHtml(safePhoto)}" alt="" />`;
+            badgeEl.classList.add('has-photo');
+          } else {
+            badgeEl.innerHTML = '';
+            badgeEl.classList.remove('has-photo');
+          }
+        }
+
         function renderUtilityBar() {
           body.classList.toggle('is-authenticated', !!session);
           if (session && session.role === 'admin') {
@@ -5249,11 +5621,18 @@
               <button type="button" id="utilLogoutBtn">Logout</button>
             `;
           } else if (session && session.role === 'customer') {
-            const firstName = escapeHtml(session.name.split(' ')[0]);
+            const firstName = escapeHtml(String(session.name || 'Guest').split(' ')[0]);
+            const safePhoto = sanitizeUrl(session.photoUrl);
+            const avatarMarkup = safePhoto
+              ? `<img src="${escapeHtml(safePhoto)}" alt="" />`
+              : escapeHtml(getInitials(session.name));
             utilLinksEl.innerHTML = `
               <a href="#atelier" data-modal="craft">The Atelier</a>
               <a href="#size-guide" data-modal="size">Size Guide</a>
-              <span class="util-greeting">Welcome, ${firstName}</span>
+              <button type="button" class="util-greeting util-profile-btn" data-modal="profile" title="Edit Profile">
+                <span class="util-avatar" aria-hidden="true">${avatarMarkup}</span>
+                <span>Welcome, ${firstName}</span>
+              </button>
               <button type="button" data-modal="myorders">My Orders</button>
               <button type="button" id="utilLogoutBtn">Logout</button>
             `;
@@ -5265,17 +5644,13 @@
               <button type="button" data-modal="auth">Admin Studio</button>
             `;
           }
+          syncAccountAvatar();
         }
 
         renderUtilityBar();
 
         function performLogout() {
-          session = null;
-          try {
-            localStorage.removeItem(KEYS.SESSION);
-          } catch {
-            writeStorage(KEYS.SESSION, null);
-          }
+          persistSession(null);
           closeAdminStudio();
           closeStudioModal();
           renderUtilityBar();
@@ -5340,7 +5715,7 @@
           if (session && session.role === 'admin') {
             openAdminStudio();
           } else if (session && session.role === 'customer') {
-            openStudioModal('myorders');
+            openStudioModal('profile');
           } else {
             pendingPostAuthAction = null;
             openStudioModal('auth');
@@ -5420,38 +5795,182 @@
                 </form>
               `}
             `;
-          } else if (type === 'myorders') {
+          } else if (type === 'profile' || type === 'myorders') {
             if (!session) {
-              openStudioModal('auth');
+              pendingPostAuthAction = type;
+              openStudioModal('auth', { notice: type === 'myorders' ? 'Sign in to view your order history.' : 'Sign in to manage your profile.' });
               return;
             }
-            const myOrders = orders.filter(o => o.customerEmail === session.email);
-            studioModalKicker.textContent = `${session.name} · ${session.email}`;
-            studioModalTitle.textContent = 'My Orders';
+            if (session.role === 'admin') {
+              closeStudioModal();
+              openAdminStudio(type === 'myorders' ? 'orders' : 'catalog');
+              return;
+            }
+            const activeAccountTab = type === 'profile' ? 'profile' : 'myorders';
+            const myOrders = getCustomerOrders(session);
+            const safePhoto = sanitizeUrl(session.photoUrl);
+            const addrLower = String(session.address || '').toLowerCase();
+            const profZone = session.deliveryZone || ((addrLower && !addrLower.includes('naogaon')) ? 'outside' : 'inside');
+            const initials = escapeHtml(getInitials(session.name));
+
+            studioModalKicker.textContent = 'Customer Account · Monalisa’s Art';
+            studioModalTitle.textContent = activeAccountTab === 'profile' ? 'My Profile' : 'My Orders';
             studioModalBody.innerHTML = `
-              ${myOrders.length === 0 ? `
-                <p style="margin-top:0">You have not placed any bangle orders yet.</p>
-                <button type="button" class="studio-secondary-btn" id="logoutFromModalBtn">Sign Out</button>
-              ` : `
-                <div style="margin-top:4px">
-                  ${myOrders.map(o => `
-                    <div class="order-card">
-                      <div class="order-card-head">
-                        <span>${escapeHtml(o.id)}</span>
-                        <span class="order-status-text">${escapeHtml(o.status)}</span>
-                      </div>
-                      <div style="font-size:12px;color:#746A5E;margin-top:4px">${new Date(o.date || o.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} &middot; ${escapeHtml(o.paymentMethod || 'Cash on Delivery (COD)')}</div>
-                      ${o.senderNumber || o.trxId ? `<div style="font-size:11.5px;color:#5A5148;margin-top:3px">Sender: ${escapeHtml(o.senderNumber || '—')} &middot; TrxID: <strong>${escapeHtml(o.trxId || '—')}</strong></div>` : ''}
-                      <div style="margin-top:8px;font-size:13px">
-                        ${o.items.map(it => `<div>${escapeHtml(it.name)} (Size ${escapeHtml(it.size)}) &times; ${it.qty}</div>`).join('')}
-                      </div>
-                      <div style="margin-top:8px;font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums">Total: ${fmtPriceFull(o.total)}</div>
-                    </div>
-                  `).join('')}
+              <div class="prof-header-card">
+                <div class="prof-avatar-box" id="profAvatarPreview">
+                  ${safePhoto ? `<img src="${escapeHtml(safePhoto)}" alt="${escapeHtml(session.name)}" />` : initials}
                 </div>
-                <button type="button" class="studio-secondary-btn" id="logoutFromModalBtn">Sign Out</button>
+                <div class="prof-header-meta">
+                  <div class="prof-header-name">${escapeHtml(session.name || 'Customer')}</div>
+                  <div class="prof-header-sub">${escapeHtml(session.phone || '')}${session.email ? ` &middot; ${escapeHtml(session.email)}` : ''}</div>
+                  ${activeAccountTab === 'profile' ? `
+                    <div class="prof-photo-row">
+                      <label for="profPhotoInput" class="prof-photo-btn">${safePhoto ? 'Change Photo' : 'Upload Photo'}</label>
+                      <input type="file" id="profPhotoInput" accept="image/*" style="display:none" />
+                      <button type="button" class="prof-photo-btn is-remove" id="profRemovePhotoBtn" style="${safePhoto ? '' : 'display:none'}">Remove Photo</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab ${activeAccountTab === 'profile' ? 'is-active' : ''}" data-account-tab="profile" role="tab" aria-selected="${activeAccountTab === 'profile'}">Edit Profile</button>
+                <button type="button" class="auth-tab ${activeAccountTab === 'myorders' ? 'is-active' : ''}" data-account-tab="myorders" role="tab" aria-selected="${activeAccountTab === 'myorders'}">My Orders (${myOrders.length})</button>
+              </div>
+
+              ${activeAccountTab === 'profile' ? `
+                <form class="studio-form" id="profileForm" novalidate>
+                  <div id="profMsgBox"></div>
+                  <input type="hidden" id="profPhotoVal" value="${escapeHtml(safePhoto)}" />
+
+                  <label class="studio-field-label" for="profName">Full Name</label>
+                  <input class="studio-field" id="profName" type="text" required placeholder="Your full name" value="${escapeHtml(session.name || '')}" />
+
+                  <label class="studio-field-label" for="profPhone">Phone Number</label>
+                  <input class="studio-field" id="profPhone" type="tel" required placeholder="01XXXXXXXXX" value="${escapeHtml(session.phone || '')}" />
+
+                  <label class="studio-field-label" for="profEmail">Email Address</label>
+                  <input class="studio-field" id="profEmail" type="email" required placeholder="you@example.com" value="${escapeHtml(session.email || '')}" />
+
+                  <label class="studio-field-label" for="profAddress">Default Delivery Address</label>
+                  <input class="studio-field" id="profAddress" type="text" required placeholder="House, Road, Area, District" value="${escapeHtml(session.address || '')}" />
+
+                  <label class="studio-field-label" for="profZone">Default Delivery Zone</label>
+                  <select class="studio-field" id="profZone">
+                    <option value="inside" ${profZone === 'inside' ? 'selected' : ''}>Inside Naogaon Sadar (Free COD)</option>
+                    <option value="outside" ${profZone === 'outside' ? 'selected' : ''}>Outside Naogaon Sadar (৳120)</option>
+                  </select>
+
+                  <button type="submit" class="studio-submit">Save Profile</button>
+                  <button type="button" class="studio-secondary-btn" id="logoutFromModalBtn" style="margin-top:2px">Sign Out</button>
+                </form>
+              ` : `
+                ${myOrders.length === 0 ? `
+                  <p style="margin-top:0;color:var(--muted)">You have not placed any bangle orders yet.</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="studio-submit" id="ordersToProfileBtn" style="flex:1">Edit Profile</button>
+                    <button type="button" class="studio-secondary-btn" id="logoutFromModalBtn">Sign Out</button>
+                  </div>
+                ` : `
+                  <div style="margin-top:4px">
+                    ${myOrders.map(o => {
+                      const statusRaw = String(o.status || 'Pending');
+                      const statusCls =
+                        statusRaw === 'Delivered' ? 'is-delivered'
+                        : statusRaw === 'Shipped' ? 'is-shipped'
+                        : statusRaw === 'Confirmed' ? 'is-confirmed'
+                        : 'is-pending';
+                      const subVal = typeof o.subtotal === 'number'
+                        ? o.subtotal
+                        : (o.items || []).reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
+                      const feeVal = typeof o.deliveryFee === 'number'
+                        ? o.deliveryFee
+                        : Math.max(0, Number(o.total || 0) - subVal);
+                      const formattedDate = new Date(o.date || o.createdAt).toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit'
+                      });
+                      return `
+                        <div class="order-card">
+                          <div class="order-card-head">
+                            <div>
+                              <div>${escapeHtml(o.id)}</div>
+                              <div class="order-card-date">${escapeHtml(formattedDate)}</div>
+                            </div>
+                            <span class="order-status-badge ${statusCls}">${escapeHtml(statusRaw)}</span>
+                          </div>
+
+                          <div class="order-items-box">
+                            ${(o.items || []).map(it => `
+                              <div class="order-item-row">
+                                <span>${escapeHtml(it.name)} <span class="order-item-meta">(Size ${escapeHtml(it.size)} &times; ${Number(it.qty || 1)})</span></span>
+                                <strong>${fmtPriceFull(Number(it.price || 0) * Number(it.qty || 1))}</strong>
+                              </div>
+                            `).join('')}
+                          </div>
+
+                          <div class="order-detail-block">
+                            <div><strong>Delivery:</strong> ${escapeHtml(o.address || session.address || '—')}${o.deliveryZone ? ` (${escapeHtml(o.deliveryZone)})` : ''}</div>
+                            <div><strong>Payment:</strong> ${escapeHtml(o.paymentMethod || 'Cash on Delivery (COD)')}</div>
+                            ${(o.senderNumber || o.trxId) ? `
+                              <div class="order-mfs-pill">
+                                Sender: ${escapeHtml(o.senderNumber || '—')} &middot; TrxID: <strong>${escapeHtml(o.trxId || '—')}</strong>
+                              </div>
+                            ` : ''}
+                          </div>
+
+                          <div class="order-totals-box">
+                            <div class="order-totals-row"><span>Subtotal</span><span>${fmtPriceFull(subVal)}</span></div>
+                            <div class="order-totals-row"><span>Delivery Fee</span><span>${feeVal === 0 ? 'Free' : fmtPriceFull(feeVal)}</span></div>
+                            <div class="order-totals-row is-grand"><span>Total</span><span>${fmtPriceFull(o.total)}</span></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <button type="button" class="studio-secondary-btn" id="logoutFromModalBtn" style="width:100%">Sign Out</button>
+                `}
               `}
             `;
+
+            if (activeAccountTab === 'profile') {
+              const photoInput = document.getElementById('profPhotoInput');
+              const photoHidden = document.getElementById('profPhotoVal');
+              const avatarPreview = document.getElementById('profAvatarPreview');
+              const removeBtn = document.getElementById('profRemovePhotoBtn');
+              const uploadLabel = studioModalBody.querySelector('label[for="profPhotoInput"]');
+
+              if (photoInput) {
+                photoInput.addEventListener('change', async () => {
+                  const file = photoInput.files?.[0];
+                  if (!file) return;
+                  try {
+                    const compressed = await compressProfileImage(file);
+                    if (photoHidden) photoHidden.value = compressed;
+                    if (avatarPreview) avatarPreview.innerHTML = `<img src="${escapeHtml(compressed)}" alt="Profile preview" />`;
+                    if (removeBtn) removeBtn.style.display = 'inline-flex';
+                    if (uploadLabel) uploadLabel.textContent = 'Change Photo';
+                    showToast('Photo ready — click Save Profile');
+                  } catch (err) {
+                    const msgBox = document.getElementById('profMsgBox');
+                    if (msgBox) msgBox.innerHTML = `<div class="studio-error">${escapeHtml(err?.message || 'Unable to process photo')}</div>`;
+                  }
+                });
+              }
+
+              if (removeBtn) {
+                removeBtn.addEventListener('click', () => {
+                  if (photoHidden) photoHidden.value = '';
+                  if (photoInput) photoInput.value = '';
+                  if (avatarPreview) avatarPreview.textContent = getInitials(document.getElementById('profName')?.value || session.name);
+                  removeBtn.style.display = 'none';
+                  if (uploadLabel) uploadLabel.textContent = 'Upload Photo';
+                });
+              }
+            }
           } else if (type === 'checkout') {
             if (cart.length === 0) {
               showToast('Your bag is empty');
@@ -5463,7 +5982,9 @@
               return sum + (p ? p.price * item.qty : 0);
             }, 0);
             const addrLower = String(session?.address || '').toLowerCase();
-            const initialZone = (addrLower && !addrLower.includes('naogaon')) ? 'outside' : 'inside';
+            const initialZone = session?.deliveryZone
+              ? session.deliveryZone
+              : ((addrLower && !addrLower.includes('naogaon')) ? 'outside' : 'inside');
             const initialFee = initialZone === 'inside' ? 0 : 120;
             const grand = sub + initialFee;
 
@@ -5584,6 +6105,15 @@
             openStudioModal('auth', { tab: authTabBtn.dataset.authTab });
             return;
           }
+          const acctTabBtn = e.target.closest('[data-account-tab]');
+          if (acctTabBtn) {
+            openStudioModal(acctTabBtn.dataset.accountTab === 'profile' ? 'profile' : 'myorders');
+            return;
+          }
+          if (e.target.closest('#ordersToProfileBtn')) {
+            openStudioModal('profile');
+            return;
+          }
           const payOptBtn = e.target.closest('[data-pay-opt]');
           if (payOptBtn) {
             const chosen = payOptBtn.dataset.payOpt;
@@ -5646,8 +6176,7 @@
             const errBox = document.getElementById('authErrorBox');
 
             if (email === ADMIN_EMAIL.toLowerCase() && pass === ADMIN_PASS) {
-              session = { role: 'admin', email: ADMIN_EMAIL, name: 'Monalisa Admin' };
-              writeStorage(KEYS.SESSION, session);
+              persistSession({ role: 'admin', email: ADMIN_EMAIL, name: 'Monalisa Admin' });
               renderUtilityBar();
               closeStudioModal();
               openAdminStudio();
@@ -5661,14 +6190,16 @@
               return;
             }
 
-            session = {
+            persistSession({
+              id: matched.id || '',
               role: 'customer',
               email: matched.email,
               name: matched.name,
               phone: matched.phone,
-              address: matched.address
-            };
-            writeStorage(KEYS.SESSION, session);
+              address: matched.address,
+              deliveryZone: matched.deliveryZone || '',
+              photoUrl: sanitizeUrl(matched.photoUrl || '')
+            });
             renderUtilityBar();
             showToast(`Welcome back, ${matched.name.split(' ')[0]}`);
 
@@ -5679,7 +6210,8 @@
               pendingPostAuthAction = null;
               openStudioModal('myorders');
             } else {
-              closeStudioModal();
+              pendingPostAuthAction = null;
+              openStudioModal('profile');
             }
             return;
           }
@@ -5697,20 +6229,31 @@
               return;
             }
 
+            const deliveryZone = address.toLowerCase().includes('naogaon') ? 'inside' : 'outside';
             const newUser = {
               id: `usr-${Date.now()}`,
               name,
               email,
               phone,
               address,
+              deliveryZone,
+              photoUrl: '',
               password,
               createdAt: new Date().toISOString()
             };
             users.unshift(newUser);
             writeStorage(KEYS.USERS, users);
 
-            session = { role: 'customer', email, name, phone, address };
-            writeStorage(KEYS.SESSION, session);
+            persistSession({
+              id: newUser.id,
+              role: 'customer',
+              email,
+              name,
+              phone,
+              address,
+              deliveryZone,
+              photoUrl: ''
+            });
             renderUtilityBar();
             showToast(`Welcome to Monalisa’s Art, ${name.split(' ')[0]}`);
 
@@ -5721,8 +6264,99 @@
               pendingPostAuthAction = null;
               openStudioModal('myorders');
             } else {
-              closeStudioModal();
+              pendingPostAuthAction = null;
+              openStudioModal('profile');
             }
+            return;
+          }
+
+          if (id === 'profileForm') {
+            if (!session || session.role !== 'customer') return;
+            const pName = document.getElementById('profName')?.value.trim() || '';
+            const pPhone = document.getElementById('profPhone')?.value.trim() || '';
+            const pEmail = (document.getElementById('profEmail')?.value.trim() || '').toLowerCase();
+            const pAddr = document.getElementById('profAddress')?.value.trim() || '';
+            const pZone = document.getElementById('profZone')?.value === 'outside' ? 'outside' : 'inside';
+            const pPhoto = sanitizeUrl(document.getElementById('profPhotoVal')?.value || '');
+            const msgBox = document.getElementById('profMsgBox');
+
+            if (!pName || !pPhone || !pEmail) {
+              if (msgBox) msgBox.innerHTML = `<div class="studio-error">Please enter your full name, phone number, and email address.</div>`;
+              return;
+            }
+            if (pEmail === ADMIN_EMAIL.toLowerCase()) {
+              if (msgBox) msgBox.innerHTML = `<div class="studio-error">This email address is reserved. Please use your personal email.</div>`;
+              return;
+            }
+
+            const prevEmail = String(session.email || '').trim().toLowerCase();
+            const duplicateOther = users.some(u => {
+              const sameUser = (session.id && u.id === session.id) || (prevEmail && u.email.toLowerCase() === prevEmail);
+              return !sameUser && u.email.toLowerCase() === pEmail;
+            });
+            if (duplicateOther) {
+              if (msgBox) msgBox.innerHTML = `<div class="studio-error">Another account is already using this email address.</div>`;
+              return;
+            }
+
+            let userIdx = users.findIndex(u => (session.id && u.id === session.id) || (prevEmail && u.email.toLowerCase() === prevEmail));
+            const userId = (userIdx !== -1 && users[userIdx].id) ? users[userIdx].id : (session.id || `usr-${Date.now()}`);
+            if (userIdx !== -1) {
+              users[userIdx] = {
+                ...users[userIdx],
+                id: userId,
+                name: pName,
+                email: pEmail,
+                phone: pPhone,
+                address: pAddr,
+                deliveryZone: pZone,
+                photoUrl: pPhoto
+              };
+            } else {
+              users.unshift({
+                id: userId,
+                name: pName,
+                email: pEmail,
+                phone: pPhone,
+                address: pAddr,
+                deliveryZone: pZone,
+                photoUrl: pPhoto,
+                password: '',
+                createdAt: new Date().toISOString()
+              });
+            }
+            writeStorage(KEYS.USERS, users);
+
+            if (prevEmail && prevEmail !== pEmail) {
+              let ordersUpdated = false;
+              orders = orders.map(o => {
+                if (o.customerEmail && o.customerEmail.toLowerCase() === prevEmail) {
+                  ordersUpdated = true;
+                  return { ...o, customerEmail: pEmail, customerId: o.customerId || userId };
+                }
+                return o;
+              });
+              if (ordersUpdated) writeStorage(KEYS.ORDERS, orders);
+            }
+
+            persistSession({
+              ...session,
+              id: userId,
+              role: 'customer',
+              name: pName,
+              email: pEmail,
+              phone: pPhone,
+              address: pAddr,
+              deliveryZone: pZone,
+              photoUrl: pPhoto
+            });
+            renderUtilityBar();
+            openStudioModal('profile');
+            const refreshedMsgBox = document.getElementById('profMsgBox');
+            if (refreshedMsgBox) {
+              refreshedMsgBox.innerHTML = `<div class="studio-success">Profile saved! Your details and photo are updated for future orders.</div>`;
+            }
+            showToast('Profile updated');
             return;
           }
 
@@ -5785,6 +6419,7 @@
               id: orderId,
               customer: cName,
               customerName: cName,
+              customerId: session?.id || '',
               customerEmail: session?.email || '',
               phone: cPhone,
               address: cAddr,
